@@ -1,0 +1,37 @@
+\section{Additional Derivations}\label{sec:s-theory}
+
+\paragraph{Pseudocode.}
+Algorithm~\ref{alg:s-cv} gives \cvs{} for one round.
+A permutation evaluates at most $n-2$ new coalitions, because $r_t(\emptyset)=0$, the singletons are cached, and $v_t(\N)$ is evaluated once.
+
+\input{alg_cv.tex}
+
+\paragraph{Full proof of Proposition~3.}
+\begin{proof}
+Let $\alpha_i=w_i/w_S$ and $\delta_S=\sum_{i\in S}\alpha_i\Delta_i^t$, so $\|\delta_S\|\le D_t$.
+By the assumption, $f(x;\theta^t_S)=f(x;\theta^t)+J_x\delta_S+R_0$ and $\sum_{i\in S}\alpha_i z_i=f(x;\theta^t)+J_x\delta_S+\sum_{i\in S}\alpha_iR_i$, with $\|R_0\|,\|R_i\|\le\frac{L}{2}D_t^2$.
+The two outputs differ by at most $LD_t^2$, so $|r_t(S)|\le GLD_t^2$ after averaging over $D$.
+Each residual marginal therefore lies in an interval of length $4GLD_t^2$.
+Hoeffding's inequality~\cite{hoeffding1963} for the mean of $T$ independent marginals gives Eq.~(5) of the paper.
+\end{proof}
+
+\paragraph{Variance of \cvs{}.}
+Fix round $t$ and client $i$.
+Let $a=v_t(P^\pi_i\cup\{i\})-v_t(P^\pi_i)$ and $c=s_t(P^\pi_i\cup\{i\})-s_t(P^\pi_i)$ be the true and surrogate marginals under a uniform permutation $\pi$.
+Plain permutation sampling with $T$ permutations has variance $\mathrm{Var}(a)/T$.
+With exact $\phi(s_t)$, \cvs{} has variance $\mathrm{Var}(a-c)/T=\big(\mathrm{Var}(a)+\mathrm{Var}(c)-2\,\mathrm{Cov}(a,c)\big)/T$.
+It therefore has lower variance per permutation whenever $\mathrm{Cov}(a,c)>\mathrm{Var}(c)/2$.
+The plug-in coefficient $\beta_i=\mathrm{Cov}(a,c)/\mathrm{Var}(c)$ minimizes $\mathrm{Var}(a-\beta c)$, but estimating it from the same samples introduces bias, and a client-specific $\beta_i$ breaks exact efficiency because $\sum_i\beta_i\phi_i(s_t)$ and the residual marginals no longer telescope.
+This is why we fix $\beta=1$.
+\cvs{} also spends $n+2$ evaluations before its first residual permutation, so with a fixed budget $B$ it uses $\lfloor(B-n-2)/(n-2)\rfloor$ residual permutations, compared with $\lfloor(B-2)/(n-1)\rfloor$ permutations for plain sampling.
+
+\paragraph{First-order size of the true marginals.}
+Under the assumption of Proposition~3 in the paper, $v_t(S)=U_0+\frac{1}{m}\sum_j g_j^\top J_{x_j}\delta_S+O(D_t^2)$, where $g_j$ is the gradient of $u$ with respect to the output at $f(x_j;\theta^t)$.
+Adding client $i$ to $S$ changes $\delta_S$ by $\frac{w_i}{w_{S\cup\{i\}}}(\Delta_i^t-\delta_S)$, which has norm up to $2D_t$.
+The true marginal thus contains a first-order term in $D_t$, whose size depends on how well the client's update aligns with the validation gradient.
+The surrogate game reproduces exactly this first-order term, so the residual marginal keeps only the $O(D_t^2)$ part.
+
+\paragraph{Budget balance of truncated estimators.}
+For one permutation, the marginals of TMC-Shapley and GTG-Shapley telescope to $v_t(\text{last evaluated prefix})-v_t(\emptyset)$ instead of $v_t(\N)-v_t(\emptyset)$.
+The gap is at most the truncation tolerance (TMC: $0.01|v_t(\N)|$; GTG: $\epsilon_i$), and GTG returns all zeros when the round's gain is below $\epsilon_b$.
+KernelSHAP with the efficiency constraint and all permutation-based estimators without truncation are exactly budget-balanced up to floating-point error.

@@ -1,0 +1,125 @@
+\section{Additional Results with Ten Clients}\label{sec:s-results}
+
+\paragraph{All budgets and ablations.}
+\Cref{tab:summary} reports the mean relative error of $\Phi$ over all 40 federations at three budgets for both utilities, Spearman's $\rho$ with the exact $\Phi$, and the two design alternatives of \cvs{} that were compared on the development federations.
+
+\input{tab_summary.tex}
+
+\paragraph{Cross-entropy utility.}
+\Cref{tab:mainloss} repeats the main comparison of the paper with the negative cross-entropy utility.
+
+\input{tab_main_loss.tex}
+
+\begin{table}[h]
+\centering
+\caption{Paired bootstrap of the error difference (comparator minus \cvs{}) with the accuracy utility: mean over 1200 federation--repetition pairs and 95\% interval (10{,}000 resamples). Positive values favour \cvs{}. LOO and OA have one repetition per federation, which is paired with every repetition of \cvs{}. The last row gives the largest Holm-adjusted $p$ over the seven comparisons.}\label{tab:bootacc}
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Comparator & $B{=}20$ & $B{=}40$ & $B{=}80$ & $B{=}160$ & $B{=}320$\\
+\midrule
+MC & \res{bt_acc_b20_mc_d} & \res{bt_acc_b40_mc_d} & \res{bt_acc_b80_mc_d} & \res{bt_acc_b160_mc_d} & \res{bt_acc_b320_mc_d}\\
+ & {\tiny\res{bt_acc_b20_mc_ci}} & {\tiny\res{bt_acc_b40_mc_ci}} & {\tiny\res{bt_acc_b80_mc_ci}} & {\tiny\res{bt_acc_b160_mc_ci}} & {\tiny\res{bt_acc_b320_mc_ci}}\\
+Anti & \res{bt_acc_b20_anti_d} & \res{bt_acc_b40_anti_d} & \res{bt_acc_b80_anti_d} & \res{bt_acc_b160_anti_d} & \res{bt_acc_b320_anti_d}\\
+ & {\tiny\res{bt_acc_b20_anti_ci}} & {\tiny\res{bt_acc_b40_anti_ci}} & {\tiny\res{bt_acc_b80_anti_ci}} & {\tiny\res{bt_acc_b160_anti_ci}} & {\tiny\res{bt_acc_b320_anti_ci}}\\
+TMC & \res{bt_acc_b20_tmc_d} & \res{bt_acc_b40_tmc_d} & \res{bt_acc_b80_tmc_d} & \res{bt_acc_b160_tmc_d} & \res{bt_acc_b320_tmc_d}\\
+ & {\tiny\res{bt_acc_b20_tmc_ci}} & {\tiny\res{bt_acc_b40_tmc_ci}} & {\tiny\res{bt_acc_b80_tmc_ci}} & {\tiny\res{bt_acc_b160_tmc_ci}} & {\tiny\res{bt_acc_b320_tmc_ci}}\\
+GTG & \res{bt_acc_b20_gtg_d} & \res{bt_acc_b40_gtg_d} & \res{bt_acc_b80_gtg_d} & \res{bt_acc_b160_gtg_d} & \res{bt_acc_b320_gtg_d}\\
+ & {\tiny\res{bt_acc_b20_gtg_ci}} & {\tiny\res{bt_acc_b40_gtg_ci}} & {\tiny\res{bt_acc_b80_gtg_ci}} & {\tiny\res{bt_acc_b160_gtg_ci}} & {\tiny\res{bt_acc_b320_gtg_ci}}\\
+Kernel & \res{bt_acc_b20_kernel_d} & \res{bt_acc_b40_kernel_d} & \res{bt_acc_b80_kernel_d} & \res{bt_acc_b160_kernel_d} & \res{bt_acc_b320_kernel_d}\\
+ & {\tiny\res{bt_acc_b20_kernel_ci}} & {\tiny\res{bt_acc_b40_kernel_ci}} & {\tiny\res{bt_acc_b80_kernel_ci}} & {\tiny\res{bt_acc_b160_kernel_ci}} & {\tiny\res{bt_acc_b320_kernel_ci}}\\
+LOO & \res{bt_acc_b20_loo_d} & \res{bt_acc_b40_loo_d} & \res{bt_acc_b80_loo_d} & \res{bt_acc_b160_loo_d} & \res{bt_acc_b320_loo_d}\\
+ & {\tiny\res{bt_acc_b20_loo_ci}} & {\tiny\res{bt_acc_b40_loo_ci}} & {\tiny\res{bt_acc_b80_loo_ci}} & {\tiny\res{bt_acc_b160_loo_ci}} & {\tiny\res{bt_acc_b320_loo_ci}}\\
+OA & \res{bt_acc_b20_oa_d} & \res{bt_acc_b40_oa_d} & \res{bt_acc_b80_oa_d} & \res{bt_acc_b160_oa_d} & \res{bt_acc_b320_oa_d}\\
+ & {\tiny\res{bt_acc_b20_oa_ci}} & {\tiny\res{bt_acc_b40_oa_ci}} & {\tiny\res{bt_acc_b80_oa_ci}} & {\tiny\res{bt_acc_b160_oa_ci}} & {\tiny\res{bt_acc_b320_oa_ci}}\\
+\midrule
+max.\ Holm $p$ & \res{boot_acc_b20_maxp} & \res{boot_acc_b40_maxp} & \res{boot_acc_b80_maxp} & \res{boot_acc_b160_maxp} & \res{boot_acc_b320_maxp}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Paired bootstrap of the error difference (comparator minus \cvs{}) with the cross-entropy utility: mean over 1200 federation--repetition pairs and 95\% interval (10{,}000 resamples). Positive values favour \cvs{}. LOO and OA have one repetition per federation, which is paired with every repetition of \cvs{}. The last row gives the largest Holm-adjusted $p$ over the seven comparisons.}\label{tab:bootloss}
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Comparator & $B{=}20$ & $B{=}40$ & $B{=}80$ & $B{=}160$ & $B{=}320$\\
+\midrule
+MC & \res{bt_loss_b20_mc_d} & \res{bt_loss_b40_mc_d} & \res{bt_loss_b80_mc_d} & \res{bt_loss_b160_mc_d} & \res{bt_loss_b320_mc_d}\\
+ & {\tiny\res{bt_loss_b20_mc_ci}} & {\tiny\res{bt_loss_b40_mc_ci}} & {\tiny\res{bt_loss_b80_mc_ci}} & {\tiny\res{bt_loss_b160_mc_ci}} & {\tiny\res{bt_loss_b320_mc_ci}}\\
+Anti & \res{bt_loss_b20_anti_d} & \res{bt_loss_b40_anti_d} & \res{bt_loss_b80_anti_d} & \res{bt_loss_b160_anti_d} & \res{bt_loss_b320_anti_d}\\
+ & {\tiny\res{bt_loss_b20_anti_ci}} & {\tiny\res{bt_loss_b40_anti_ci}} & {\tiny\res{bt_loss_b80_anti_ci}} & {\tiny\res{bt_loss_b160_anti_ci}} & {\tiny\res{bt_loss_b320_anti_ci}}\\
+TMC & \res{bt_loss_b20_tmc_d} & \res{bt_loss_b40_tmc_d} & \res{bt_loss_b80_tmc_d} & \res{bt_loss_b160_tmc_d} & \res{bt_loss_b320_tmc_d}\\
+ & {\tiny\res{bt_loss_b20_tmc_ci}} & {\tiny\res{bt_loss_b40_tmc_ci}} & {\tiny\res{bt_loss_b80_tmc_ci}} & {\tiny\res{bt_loss_b160_tmc_ci}} & {\tiny\res{bt_loss_b320_tmc_ci}}\\
+GTG & \res{bt_loss_b20_gtg_d} & \res{bt_loss_b40_gtg_d} & \res{bt_loss_b80_gtg_d} & \res{bt_loss_b160_gtg_d} & \res{bt_loss_b320_gtg_d}\\
+ & {\tiny\res{bt_loss_b20_gtg_ci}} & {\tiny\res{bt_loss_b40_gtg_ci}} & {\tiny\res{bt_loss_b80_gtg_ci}} & {\tiny\res{bt_loss_b160_gtg_ci}} & {\tiny\res{bt_loss_b320_gtg_ci}}\\
+Kernel & \res{bt_loss_b20_kernel_d} & \res{bt_loss_b40_kernel_d} & \res{bt_loss_b80_kernel_d} & \res{bt_loss_b160_kernel_d} & \res{bt_loss_b320_kernel_d}\\
+ & {\tiny\res{bt_loss_b20_kernel_ci}} & {\tiny\res{bt_loss_b40_kernel_ci}} & {\tiny\res{bt_loss_b80_kernel_ci}} & {\tiny\res{bt_loss_b160_kernel_ci}} & {\tiny\res{bt_loss_b320_kernel_ci}}\\
+LOO & \res{bt_loss_b20_loo_d} & \res{bt_loss_b40_loo_d} & \res{bt_loss_b80_loo_d} & \res{bt_loss_b160_loo_d} & \res{bt_loss_b320_loo_d}\\
+ & {\tiny\res{bt_loss_b20_loo_ci}} & {\tiny\res{bt_loss_b40_loo_ci}} & {\tiny\res{bt_loss_b80_loo_ci}} & {\tiny\res{bt_loss_b160_loo_ci}} & {\tiny\res{bt_loss_b320_loo_ci}}\\
+OA & \res{bt_loss_b20_oa_d} & \res{bt_loss_b40_oa_d} & \res{bt_loss_b80_oa_d} & \res{bt_loss_b160_oa_d} & \res{bt_loss_b320_oa_d}\\
+ & {\tiny\res{bt_loss_b20_oa_ci}} & {\tiny\res{bt_loss_b40_oa_ci}} & {\tiny\res{bt_loss_b80_oa_ci}} & {\tiny\res{bt_loss_b160_oa_ci}} & {\tiny\res{bt_loss_b320_oa_ci}}\\
+\midrule
+max.\ Holm $p$ & \res{boot_loss_b20_maxp} & \res{boot_loss_b40_maxp} & \res{boot_loss_b80_maxp} & \res{boot_loss_b160_maxp} & \res{boot_loss_b320_maxp}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Bad-client flagging.}
+In the mixed scenario we flag the two noisy-label clients and the free-rider as bad and rank all clients by their cumulative value.
+\Cref{tab:auroc} reports the AUROC of this ranking.
+An accurate estimator should match the AUROC of the exact SV, not exceed it.
+
+\begin{table}[h]
+\centering
+\caption{AUROC of flagging bad clients (two noisy-label clients and one free-rider) by low cumulative value, mean over the 20 mixed federations. Estimators use $B=\res{budget_main}$.}\label{tab:auroc}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Utility & Exact SV & MC & GTG & Kernel & OA & \cvs{}\\
+\midrule
+accuracy & \res{auroc_exact_acc} & \res{auroc_acc_b80_mc} & \res{auroc_acc_b80_gtg} & \res{auroc_acc_b80_kernel} & \res{auroc_acc_b80_oa} & \res{auroc_acc_b80_cv}\\
+cross-entropy & \res{auroc_exact_loss} & \res{auroc_loss_b80_mc} & \res{auroc_loss_b80_gtg} & \res{auroc_loss_b80_kernel} & \res{auroc_loss_b80_oa} & \res{auroc_loss_b80_cv}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Budget balance.}
+The largest per-round efficiency gap $|\sum_i\hat\phi_i-(v_t(\N)-v_t(\emptyset))|$ over all federations, budgets, repetitions, and rounds (accuracy utility) is
+$\res{effgap_acc_mc}$ for MC, $\res{effgap_acc_anti}$ for Anti, $\res{effgap_acc_kernel}$ for KernelSHAP, and $\res{effgap_acc_cv}$ for \cvs{}, which is floating-point level.
+It is $\res{effgap_acc_tmc}$ for TMC, $\res{effgap_acc_gtg}$ for GTG, and $\res{effgap_acc_oa}$ for OA, whose values sum to the surrogate gain.
+The plug-in-$\beta$ ablation of \cvs{} reaches $\res{effgap_acc_cv_beta}$.
+At $B=\res{budget_main}$, the share of per-round estimates whose sum misses the gain by more than $10^{-6}$ is \res{effviol_mc}\% (MC), \res{effviol_anti}\% (Anti), \res{effviol_kernel}\% (Kernel), \res{effviol_cv}\% (\cvs{}), \res{effviol_tmc}\% (TMC), \res{effviol_gtg}\% (GTG), and \res{effviol_oa}\% (OA).
+
+\paragraph{Local-epoch analysis.}
+This analysis was added after the main runs and was not part of the pre-specified comparison.
+It reruns Fashion-MNIST and Adult (both scenarios, seeds 0--4) with two and five local epochs and evaluates the same frozen estimators.
+\Cref{tab:sens} lists the results at $B=\res{budget_main}$.
+
+\begin{table}[h]
+\centering
+\caption{Local-epoch analysis at $B=\res{budget_main}$ (mean over ten federations per row). Norm: mean client update norm. Ratio: median ratio of the residual to the true marginal range. Red.: reduction of the error of \cvs{} relative to the best baseline.}\label{tab:sens}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccccc}
+\toprule
+Data & Utility & Epochs & Norm & Ratio & Best baseline & OA & \cvs{} & Red.\\
+\midrule
+FMNIST & accuracy & 1 & \res{sens_norm_fmnist_e1} & \res{sens_acc_fmnist_e1_ratio} & \res{sens_acc_fmnist_e1_best} (\res{sens_acc_fmnist_e1_bestname}) & \res{sens_acc_fmnist_e1_oa} & \res{sens_acc_fmnist_e1_cv} & \res{sens_acc_fmnist_e1_red}\%\\
+FMNIST & accuracy & 2 & \res{sens_norm_fmnist_e2} & \res{sens_acc_fmnist_e2_ratio} & \res{sens_acc_fmnist_e2_best} (\res{sens_acc_fmnist_e2_bestname}) & \res{sens_acc_fmnist_e2_oa} & \res{sens_acc_fmnist_e2_cv} & \res{sens_acc_fmnist_e2_red}\%\\
+FMNIST & accuracy & 5 & \res{sens_norm_fmnist_e5} & \res{sens_acc_fmnist_e5_ratio} & \res{sens_acc_fmnist_e5_best} (\res{sens_acc_fmnist_e5_bestname}) & \res{sens_acc_fmnist_e5_oa} & \res{sens_acc_fmnist_e5_cv} & \res{sens_acc_fmnist_e5_red}\%\\
+\addlinespace[1pt]
+FMNIST & cross-ent. & 1 & \res{sens_norm_fmnist_e1} & \res{sens_loss_fmnist_e1_ratio} & \res{sens_loss_fmnist_e1_best} (\res{sens_loss_fmnist_e1_bestname}) & \res{sens_loss_fmnist_e1_oa} & \res{sens_loss_fmnist_e1_cv} & \res{sens_loss_fmnist_e1_red}\%\\
+FMNIST & cross-ent. & 2 & \res{sens_norm_fmnist_e2} & \res{sens_loss_fmnist_e2_ratio} & \res{sens_loss_fmnist_e2_best} (\res{sens_loss_fmnist_e2_bestname}) & \res{sens_loss_fmnist_e2_oa} & \res{sens_loss_fmnist_e2_cv} & \res{sens_loss_fmnist_e2_red}\%\\
+FMNIST & cross-ent. & 5 & \res{sens_norm_fmnist_e5} & \res{sens_loss_fmnist_e5_ratio} & \res{sens_loss_fmnist_e5_best} (\res{sens_loss_fmnist_e5_bestname}) & \res{sens_loss_fmnist_e5_oa} & \res{sens_loss_fmnist_e5_cv} & \res{sens_loss_fmnist_e5_red}\%\\
+\addlinespace[1pt]
+Adult & accuracy & 1 & \res{sens_norm_adult_e1} & \res{sens_acc_adult_e1_ratio} & \res{sens_acc_adult_e1_best} (\res{sens_acc_adult_e1_bestname}) & \res{sens_acc_adult_e1_oa} & \res{sens_acc_adult_e1_cv} & \res{sens_acc_adult_e1_red}\%\\
+Adult & accuracy & 2 & \res{sens_norm_adult_e2} & \res{sens_acc_adult_e2_ratio} & \res{sens_acc_adult_e2_best} (\res{sens_acc_adult_e2_bestname}) & \res{sens_acc_adult_e2_oa} & \res{sens_acc_adult_e2_cv} & \res{sens_acc_adult_e2_red}\%\\
+Adult & accuracy & 5 & \res{sens_norm_adult_e5} & \res{sens_acc_adult_e5_ratio} & \res{sens_acc_adult_e5_best} (\res{sens_acc_adult_e5_bestname}) & \res{sens_acc_adult_e5_oa} & \res{sens_acc_adult_e5_cv} & \res{sens_acc_adult_e5_red}\%\\
+\addlinespace[1pt]
+Adult & cross-ent. & 1 & \res{sens_norm_adult_e1} & \res{sens_loss_adult_e1_ratio} & \res{sens_loss_adult_e1_best} (\res{sens_loss_adult_e1_bestname}) & \res{sens_loss_adult_e1_oa} & \res{sens_loss_adult_e1_cv} & \res{sens_loss_adult_e1_red}\%\\
+Adult & cross-ent. & 2 & \res{sens_norm_adult_e2} & \res{sens_loss_adult_e2_ratio} & \res{sens_loss_adult_e2_best} (\res{sens_loss_adult_e2_bestname}) & \res{sens_loss_adult_e2_oa} & \res{sens_loss_adult_e2_cv} & \res{sens_loss_adult_e2_red}\%\\
+Adult & cross-ent. & 5 & \res{sens_norm_adult_e5} & \res{sens_loss_adult_e5_ratio} & \res{sens_loss_adult_e5_best} (\res{sens_loss_adult_e5_bestname}) & \res{sens_loss_adult_e5_oa} & \res{sens_loss_adult_e5_cv} & \res{sens_loss_adult_e5_red}\%\\
+\bottomrule
+\end{tabular}
+\end{table}

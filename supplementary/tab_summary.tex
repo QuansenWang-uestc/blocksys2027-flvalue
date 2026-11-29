@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\caption{Mean relative error of $\Phi$ over all 40 federations at three budgets, for both utilities, and Spearman's $\rho$ with the exact $\Phi$ at $B=\res{budget_main}$ (accuracy). LOO and OA have a fixed cost of 11 evaluations. OA is \cvs{} without the residual term; the next two rows are the design alternatives compared on the development federations.}\label{tab:summary}
+\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{3}{c}{accuracy utility} & \multicolumn{3}{c}{cross-entropy utility} & $\rho$\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & $B{=}20$ & $B{=}80$ & $B{=}320$ & $B{=}20$ & $B{=}80$ & $B{=}320$ & $B{=}80$\\
+\midrule
+MC~\cite{castro2009} & \res{agg_acc_b20_mc} & \res{agg_acc_b80_mc} & \res{agg_acc_b320_mc} & \res{agg_loss_b20_mc} & \res{agg_loss_b80_mc} & \res{agg_loss_b320_mc} & \res{agg_rho_acc_b80_mc}\\
+Anti~\cite{mitchell2022} & \res{agg_acc_b20_anti} & \res{agg_acc_b80_anti} & \res{agg_acc_b320_anti} & \res{agg_loss_b20_anti} & \res{agg_loss_b80_anti} & \res{agg_loss_b320_anti} & \res{agg_rho_acc_b80_anti}\\
+TMC~\cite{ghorbani2019} & \res{agg_acc_b20_tmc} & \res{agg_acc_b80_tmc} & \res{agg_acc_b320_tmc} & \res{agg_loss_b20_tmc} & \res{agg_loss_b80_tmc} & \res{agg_loss_b320_tmc} & \res{agg_rho_acc_b80_tmc}\\
+GTG ($\epsilon{=}0.001$)~\cite{liu2022gtg} & \res{agg_acc_b20_gtg} & \res{agg_acc_b80_gtg} & \res{agg_acc_b320_gtg} & \res{agg_loss_b20_gtg} & \res{agg_loss_b80_gtg} & \res{agg_loss_b320_gtg} & \res{agg_rho_acc_b80_gtg}\\
+GTG ($\epsilon{=}0.01$) & \res{agg_acc_b20_gtg01} & \res{agg_acc_b80_gtg01} & \res{agg_acc_b320_gtg01} & \res{agg_loss_b20_gtg01} & \res{agg_loss_b80_gtg01} & \res{agg_loss_b320_gtg01} & \res{agg_rho_acc_b80_gtg01}\\
+Kernel~\cite{covert2021} & \res{agg_acc_b20_kernel} & \res{agg_acc_b80_kernel} & \res{agg_acc_b320_kernel} & \res{agg_loss_b20_kernel} & \res{agg_loss_b80_kernel} & \res{agg_loss_b320_kernel} & \res{agg_rho_acc_b80_kernel}\\
+LOO & \multicolumn{3}{c}{\res{agg_acc_b80_loo}} & \multicolumn{3}{c}{\res{agg_loss_b80_loo}} & \res{agg_rho_acc_b80_loo}\\
+\midrule
+OA (surrogate only) & \multicolumn{3}{c}{\res{agg_acc_b80_oa}} & \multicolumn{3}{c}{\res{agg_loss_b80_oa}} & \res{agg_rho_acc_b80_oa}\\
+\cvs{}, antithetic residual & \res{agg_acc_b20_cv_anti} & \res{agg_acc_b80_cv_anti} & \res{agg_acc_b320_cv_anti} & \res{agg_loss_b20_cv_anti} & \res{agg_loss_b80_cv_anti} & \res{agg_loss_b320_cv_anti} & \res{agg_rho_acc_b80_cv_anti}\\
+\cvs{}, plug-in $\beta$ & \res{agg_acc_b20_cv_beta} & \res{agg_acc_b80_cv_beta} & \res{agg_acc_b320_cv_beta} & \res{agg_loss_b20_cv_beta} & \res{agg_loss_b80_cv_beta} & \res{agg_loss_b320_cv_beta} & \res{agg_rho_acc_b80_cv_beta}\\
+\textbf{\cvs{}} & \res{agg_acc_b20_cv} & \res{agg_acc_b80_cv} & \res{agg_acc_b320_cv} & \res{agg_loss_b20_cv} & \res{agg_loss_b80_cv} & \res{agg_loss_b320_cv} & \res{agg_rho_acc_b80_cv}\\
+\bottomrule
+\end{tabular}
+\end{table}

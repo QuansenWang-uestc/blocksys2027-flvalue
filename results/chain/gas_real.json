@@ -1,0 +1,304 @@
+{
+ "solc": "0.8.24",
+ "optimizer_runs": 200,
+ "evm_backend": "py-evm via eth-tester 0.14.0b1",
+ "runs": [
+  {
+   "n": 10,
+   "source": "fmnist_mlp_mixed_s0_6fd9576ab7a1_acc.npz est_cv[B=80, rep 0]",
+   "evm_fork": "PragueVM",
+   "deploy_gas": 715909,
+   "credit_matches": true,
+   "rounds": [
+    {
+     "round": 1,
+     "commit": 67958,
+     "settle_direct": 310397,
+     "root": 73184,
+     "claim_mean": 72242.0,
+     "claims_total": 722420,
+     "n_negative": 0
+    },
+    {
+     "round": 2,
+     "commit": 67958,
+     "settle_direct": 140105,
+     "root": 73184,
+     "claim_mean": 55214.0,
+     "claims_total": 552140,
+     "n_negative": 2
+    },
+    {
+     "round": 3,
+     "commit": 67958,
+     "settle_direct": 141161,
+     "root": 73172,
+     "claim_mean": 55323.2,
+     "claims_total": 553232,
+     "n_negative": 5
+    },
+    {
+     "round": 4,
+     "commit": 67958,
+     "settle_direct": 140801,
+     "root": 73172,
+     "claim_mean": 55289.6,
+     "claims_total": 552896,
+     "n_negative": 4
+    },
+    {
+     "round": 5,
+     "commit": 67958,
+     "settle_direct": 141161,
+     "root": 73172,
+     "claim_mean": 55318.4,
+     "claims_total": 553184,
+     "n_negative": 5
+    },
+    {
+     "round": 6,
+     "commit": 67958,
+     "settle_direct": 141521,
+     "root": 73532,
+     "claim_mean": 55314.8,
+     "claims_total": 553148,
+     "n_negative": 5
+    },
+    {
+     "round": 7,
+     "commit": 67958,
+     "settle_direct": 141149,
+     "root": 73172,
+     "claim_mean": 55314.8,
+     "claims_total": 553148,
+     "n_negative": 5
+    },
+    {
+     "round": 8,
+     "commit": 67958,
+     "settle_direct": 141521,
+     "root": 73172,
+     "claim_mean": 55358.0,
+     "claims_total": 553580,
+     "n_negative": 6
+    },
+    {
+     "round": 9,
+     "commit": 67958,
+     "settle_direct": 141521,
+     "root": 73172,
+     "claim_mean": 55362.8,
+     "claims_total": 553628,
+     "n_negative": 6
+    },
+    {
+     "round": 10,
+     "commit": 67946,
+     "settle_direct": 141521,
+     "root": 73172,
+     "claim_mean": 55355.6,
+     "claims_total": 553556,
+     "n_negative": 6
+    },
+    {
+     "round": 11,
+     "commit": 67958,
+     "settle_direct": 141521,
+     "root": 73532,
+     "claim_mean": 55320.8,
+     "claims_total": 553208,
+     "n_negative": 5
+    },
+    {
+     "round": 12,
+     "commit": 67958,
+     "settle_direct": 142241,
+     "root": 73532,
+     "claim_mean": 55401.2,
+     "claims_total": 554012,
+     "n_negative": 7
+    },
+    {
+     "round": 13,
+     "commit": 67958,
+     "settle_direct": 140801,
+     "root": 73160,
+     "claim_mean": 55286.0,
+     "claims_total": 552860,
+     "n_negative": 4
+    },
+    {
+     "round": 14,
+     "commit": 67958,
+     "settle_direct": 141881,
+     "root": 73520,
+     "claim_mean": 55361.6,
+     "claims_total": 553616,
+     "n_negative": 6
+    },
+    {
+     "round": 15,
+     "commit": 67958,
+     "settle_direct": 141125,
+     "root": 73136,
+     "claim_mean": 55310.0,
+     "claims_total": 553100,
+     "n_negative": 5
+    },
+    {
+     "round": 16,
+     "commit": 67958,
+     "settle_direct": 141521,
+     "root": 73172,
+     "claim_mean": 55365.2,
+     "claims_total": 553652,
+     "n_negative": 6
+    },
+    {
+     "round": 17,
+     "commit": 67958,
+     "settle_direct": 141881,
+     "root": 73532,
+     "claim_mean": 55358.0,
+     "claims_total": 553580,
+     "n_negative": 6
+    },
+    {
+     "round": 18,
+     "commit": 67958,
+     "settle_direct": 141881,
+     "root": 73532,
+     "claim_mean": 55352.0,
+     "claims_total": 553520,
+     "n_negative": 6
+    },
+    {
+     "round": 19,
+     "commit": 67958,
+     "settle_direct": 141161,
+     "root": 73172,
+     "claim_mean": 55323.2,
+     "claims_total": 553232,
+     "n_negative": 5
+    },
+    {
+     "round": 20,
+     "commit": 67958,
+     "settle_direct": 141497,
+     "root": 73136,
+     "claim_mean": 55360.4,
+     "claims_total": 553604,
+     "n_negative": 6
+    }
+   ]
+  },
+  {
+   "n": 50,
+   "source": "scal_n50_s0_d848dbf14443.json cv[B=500, rep 0]",
+   "evm_fork": "PragueVM",
+   "deploy_gas": 715909,
+   "credit_matches": true,
+   "rounds": [
+    {
+     "round": 1,
+     "commit": 67958,
+     "settle_direct": 1259548,
+     "root": 73184,
+     "claim_mean": 74155.24,
+     "claims_total": 3707762,
+     "n_negative": 12
+    },
+    {
+     "round": 2,
+     "commit": 67958,
+     "settle_direct": 407776,
+     "root": 73172,
+     "claim_mean": 57123.0,
+     "claims_total": 2856150,
+     "n_negative": 21
+    },
+    {
+     "round": 3,
+     "commit": 67958,
+     "settle_direct": 407044,
+     "root": 73172,
+     "claim_mean": 57102.2,
+     "claims_total": 2855110,
+     "n_negative": 19
+    },
+    {
+     "round": 4,
+     "commit": 67958,
+     "settle_direct": 407380,
+     "root": 73172,
+     "claim_mean": 57108.52,
+     "claims_total": 2855426,
+     "n_negative": 20
+    },
+    {
+     "round": 5,
+     "commit": 67958,
+     "settle_direct": 408484,
+     "root": 73172,
+     "claim_mean": 57127.0,
+     "claims_total": 2856350,
+     "n_negative": 23
+    }
+   ]
+  },
+  {
+   "n": 100,
+   "source": "scal_n100_s0_160f322a36a5.json cv[B=1000, rep 0]",
+   "evm_fork": "PragueVM",
+   "deploy_gas": 715909,
+   "credit_matches": true,
+   "rounds": [
+    {
+     "round": 1,
+     "commit": 67958,
+     "settle_direct": 2446700,
+     "root": 73184,
+     "claim_mean": 74978.68,
+     "claims_total": 7497868,
+     "n_negative": 29
+    },
+    {
+     "round": 2,
+     "commit": 67958,
+     "settle_direct": 739952,
+     "root": 73172,
+     "claim_mean": 57898.2,
+     "claims_total": 5789820,
+     "n_negative": 38
+    },
+    {
+     "round": 3,
+     "commit": 67958,
+     "settle_direct": 742076,
+     "root": 73172,
+     "claim_mean": 57927.64,
+     "claims_total": 5792764,
+     "n_negative": 44
+    },
+    {
+     "round": 4,
+     "commit": 67958,
+     "settle_direct": 742436,
+     "root": 73172,
+     "claim_mean": 57925.04,
+     "claims_total": 5792504,
+     "n_negative": 45
+    },
+    {
+     "round": 5,
+     "commit": 67958,
+     "settle_direct": 743564,
+     "root": 73172,
+     "claim_mean": 57932.32,
+     "claims_total": 5793232,
+     "n_negative": 48
+    }
+   ]
+  }
+ ]
+}

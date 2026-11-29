@@ -1,0 +1,40 @@
+\section{Introduction}\label{sec:intro}
+
+Federated learning (FL) trains a shared model on data that stays with its owners~\cite{mcmahan2017,kairouz2021}.
+Owners join only if they expect a fair reward, so FL deployments need a contribution valuation rule and a payment channel that all parties trust~\cite{zhan2022survey,yu2020fair}.
+Blockchains provide such a channel.
+A smart contract can record each round, credit each client, and expose the payment history to auditors~\cite{kim2020blockchained,weng2021deepchain,ma2024ins}.
+Recent BlockSys papers follow this design with reputation-based and audit-based contracts~\cite{cai2023incentive,cai2023audit,li2026veryfl}.
+
+The Shapley value (SV)~\cite{shapley1953} is the standard valuation rule for this setting~\cite{song2019,wang2020principled}.
+It is the only rule that satisfies efficiency, symmetry, null player, and additivity.
+Efficiency matters most for on-chain settlement.
+It states that the client values sum exactly to the utility gain of the round, so the contract can pay out the round's pool without a deficit or a surplus.
+The cost is the problem.
+The exact per-round SV of $n$ clients needs $2^n$ utility evaluations, and each evaluation aggregates a sub-model and runs it on a validation set~\cite{song2019,liu2022gtg}.
+Permutation sampling is unbiased and keeps efficiency, but its error is large at small budgets~\cite{castro2009,maleki2013}.
+Truncation-based estimators such as TMC-Shapley~\cite{ghorbani2019} and GTG-Shapley~\cite{liu2022gtg} save evaluations, but they are biased, and their per-round values no longer sum to the round's gain.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_overview.pdf}
+\caption{Overview. (a) The exact per-round Shapley value needs all $2^n$ coalition models. (b) \cvs{} computes the value of a surrogate game from the cached outputs of the $n$ local models and samples only the residual; its values sum exactly to the round's gain, which the contract checks. (c) Relative error of the cumulative client values at $B=\res{budget_main}$ evaluations per round, averaged over 40 federations with ten clients (accuracy utility).}\label{fig:overview}
+\end{figure}
+
+We observe that an FL server already holds a cheap and accurate approximation of every coalition's utility.
+The server receives the $n$ local models of each round and can cache their outputs on its validation set.
+The prediction of any coalition can then be approximated by averaging the cached outputs of its members, instead of averaging their parameters and running a new forward pass.
+We call this the output-averaging surrogate game.
+It equals the true game for models whose outputs are affine in the parameters.
+For smooth neural networks, it differs from the true game only through second-order terms in the update size.
+
+Building on this observation, we propose \cvs{}, a control-variate estimator of the per-round SV (\cref{fig:overview}).
+\cvs{} computes the SV of the surrogate game from cached outputs and samples only the residual game (true minus surrogate).
+The estimate is unbiased, and it satisfies efficiency exactly in every realization, which a light settlement contract checks on chain.
+Our contributions are as follows.
+\begin{itemize}
+\item We propose \cvs{}, a pluggable control-variate estimator for the per-round federated SV. Its surrogate needs only the $n+1$ forward passes that the server spends anyway on the empty and singleton coalitions (\cref{sec:method}).
+\item We prove that \cvs{} is unbiased and exactly budget-balanced, and exact for output-affine models. For smooth losses, its Hoeffding error bound scales with the squared update norm, whereas plain permutation sampling scales with the update norm itself (\cref{sec:theory}).
+\item We design a settlement contract that checks budget balance on chain and derives the sampling seed after the updates are committed. Settling real \cvs{} estimates on a local Ethereum virtual machine costs \res{gas_settle_warm_10} gas per round for 10 clients and \res{gas_settle_warm_100} gas for 100 clients after the first round (\cref{sec:chain}).
+\item On 40 federations with exact ground truth, \cvs{} lowers the relative error of cumulative client values from \res{agg_acc_b80_bestbase} (best baseline) to \res{agg_acc_b80_cv} at \res{budget_main} of 1024 evaluations per round, with the lowest error in all eight settings. With 50 and 100 clients, it lowers the error of the best sampling baseline by \res{scal_50_b500_red}\% and \res{scal_100_b1000_red}\% at $10n$ evaluations. We also identify when the surrogate alone is the better choice (\cref{sec:exp,sec:limits}).
+\end{itemize}

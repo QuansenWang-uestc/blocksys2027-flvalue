@@ -1,0 +1,26 @@
+\section{Related Work}\label{sec:related}
+
+\paragraph{Contribution valuation in FL.}
+Song et al.\ value FL clients by reconstructing coalition models from recorded updates, either once after training (OR) or in every round (MR)~\cite{song2019}.
+Wang et al.\ define the federated SV as a sum of per-round values and estimate it by sampling~\cite{wang2020principled}.
+GTG-Shapley adds guided sampling with within-round and between-round truncation~\cite{liu2022gtg}.
+Other lines use gradient-based approximations~\cite{wang2022digfl}, matrix completion~\cite{fan2022comfedsv}, single-round prototypes~\cite{chen2023space}, class-specific gradient similarity~\cite{tastan2024}, and importance-pruned stratified sampling~\cite{wei2025icde}.
+Contribution scores can also change under different aggregation rules~\cite{pejo2026}.
+Unlike these works, we keep the per-round reconstruction game and lower the variance of an unbiased estimator, which keeps efficiency exact for settlement.
+
+\paragraph{Shapley value estimation.}
+Permutation sampling~\cite{castro2009} and its error bounds~\cite{maleki2013} are the basis of most estimators.
+Antithetic and quasi-Monte Carlo permutations reduce variance~\cite{mitchell2022}.
+KernelSHAP casts the SV as a weighted regression~\cite{lundberg2017}, and paired sampling improves it~\cite{covert2021}.
+Data Shapley adds truncation for data valuation~\cite{ghorbani2019}.
+Control variates have been applied to SV estimation for feature attribution~\cite{goldwasser2024}, and regression-adjusted estimators fit a surrogate with known SV from samples~\cite{witter2025}.
+The SV of ensemble members, whose prediction averages member outputs, has also been studied~\cite{rozemberczki2021ensemble}.
+Unlike these works, we take the control variate from the FL protocol itself.
+Averaging the uploaded models' outputs gives a surrogate game without fitting or extra client interaction.
+
+\paragraph{Blockchain-based FL incentives.}
+Blockchain FL systems record updates and rewards on chain~\cite{kim2020blockchained}, and DeepChain combines incentives with auditable transactions~\cite{weng2021deepchain}.
+Ma et al.\ shard SV computation across blockchain nodes~\cite{ma2024ins}.
+BlockSys papers propose reputation-based incentives~\cite{cai2023incentive}, transparent incentive and audit contracts~\cite{cai2023audit}, and verifiable FL frameworks~\cite{li2026veryfl}.
+Free-riding clients are a known threat to such schemes~\cite{lin2019freerider,fraboni2021freerider}.
+Unlike these systems, we study the estimator that feeds the contract, with statistical guarantees and measured settlement gas.

@@ -1,0 +1,92 @@
+\documentclass[tikz,border=1pt]{standalone}
+% Overview schematic (Fig. 1). Numbers in panel (c) are read from manuscript/numbers.tex (written by code/write_numbers.py).
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\renewcommand{\familydefault}{\sfdefault}
+\newcommand{\res}[1]{\csname res@#1\endcsname}
+\newcommand{\defres}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
+\input{../manuscript/numbers.tex}
+\definecolor{ours}{HTML}{D55E00}
+\definecolor{cblue}{HTML}{0072B2}
+\definecolor{cgreen}{HTML}{009E73}
+\definecolor{corange}{HTML}{E69F00}
+\definecolor{csky}{HTML}{56B4E9}
+\definecolor{cpurple}{HTML}{CC79A7}
+\definecolor{panel}{HTML}{F4F6F8}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\fontsize{7.5}{9}\selectfont, >={Stealth[length=3.6pt]},
+  pan/.style={draw=black!20, fill=panel, rounded corners=4pt, minimum width=3.9cm, minimum height=3.85cm},
+  ttl/.style={font=\sffamily\fontsize{8}{9}\selectfont\bfseries, anchor=north west},
+  cli/.style={draw=black!55, fill=white, rounded corners=1.2pt, minimum width=0.42cm, minimum height=0.30cm, inner sep=0pt},
+  blk/.style={draw=black!55, fill=white, rounded corners=1pt, minimum width=0.46cm, minimum height=0.38cm, inner sep=0pt},
+  arr/.style={->, black!60, line width=0.6pt}]
+% ======================= (a) problem
+\node[pan] (pa) at (0,0) {};
+\node[ttl] at ($(pa.north west)+(0.06,-0.05)$) {(a) Problem};
+% clients (laptop-like icons)
+\foreach \k/\y in {1/1.05,2/0.45,3/-0.15,4/-0.75} {
+  \node[cli] (c\k) at (-1.45,\y) {};
+  \fill[black!55] ($(c\k.south west)+(-0.04,-0.04)$) rectangle ($(c\k.south east)+(0.04,-0.075)$);
+}
+\node[draw=black!60, fill=white, rounded corners=2pt, minimum width=0.62cm, minimum height=1.9cm] (srv) at (-0.45,0.15) {};
+\foreach \yy in {0.75,0.45,0.15} \draw[black!45] ($(srv.west)+(0.1,\yy-0.15)$) -- ($(srv.east)+(-0.1,\yy-0.15)$);
+\node[font=\sffamily\fontsize{7}{8}\selectfont, below=1pt of srv] {server};
+\foreach \k in {1,2,3,4} \draw[arr] (c\k.east) -- (srv.west |- c\k.east);
+% 2^n coalition lattice: 8 x 8 grid of evaluations
+\begin{scope}[shift={(0.25,-0.75)}]
+  \foreach \i in {0,...,7} \foreach \j in {0,...,7} {
+    \fill[cblue!70] (\i*0.205,\j*0.235) rectangle ++(0.15,0.17);
+  }
+\end{scope}
+\draw[arr] (srv.east) -- (0.22,0.15);
+\node[font=\sffamily\fontsize{7.5}{9}\selectfont] at (1.03,-1.18) {$2^n$ coalitions};
+% ======================= (b) method
+\node[pan] (pb) at (4.08,0) {};
+\node[ttl] at ($(pb.north west)+(0.06,-0.05)$) {(b) \textcolor{ours}{CV-Shapley}};
+% cached outputs: n small output histograms
+\begin{scope}[shift={(2.42,0.55)}]
+  \foreach \k/\a/\b/\c in {0/0.30/0.12/0.20,1/0.12/0.32/0.16,2/0.22/0.18/0.34,3/0.34/0.10/0.14} {
+    \draw[black!40, fill=white] (\k*0.36,0) rectangle ++(0.3,0.42);
+    \fill[csky] (\k*0.36+0.04,0.03) rectangle ++(0.06,\a);
+    \fill[csky] (\k*0.36+0.12,0.03) rectangle ++(0.06,\b);
+    \fill[csky] (\k*0.36+0.20,0.03) rectangle ++(0.06,\c);
+  }
+\end{scope}
+\node[font=\sffamily\fontsize{7}{8}\selectfont] at (3.07,1.18) {cached outputs};
+% permutation icon (coloured clients in random order)
+\begin{scope}[shift={(4.9,0.82)}]
+  \foreach \k/\col in {0/cpurple,1/cblue,2/corange,3/cgreen} \fill[\col] (\k*0.15,0) circle (0.06);
+  \draw[black!50, ->] (-0.04,-0.17) -- (0.5,-0.17);
+\end{scope}
+\node[font=\sffamily\fontsize{7}{8}\selectfont] at (5.12,1.18) {permutations};
+% surrogate (free) and residual (sampled)
+\node[draw=ours, fill=ours!10, rounded corners=2pt, minimum width=1.3cm, minimum height=0.5cm, line width=0.7pt] (sur) at (3.07,-0.05) {free surrogate};
+\node[draw=black!55, fill=white, rounded corners=2pt, minimum width=1.3cm, minimum height=0.5cm] (resd) at (5.12,-0.05) {sampled residual};
+\draw[arr] (3.07,0.53) -- (sur.north);
+\draw[arr] (5.12,0.6) -- (resd.north);
+\node[draw=black!60, fill=white, rounded corners=2pt, minimum width=3.3cm, minimum height=0.48cm] (est) at (4.08,-0.85) {$\hat\phi=\phi(s)+\hat\phi(v{-}s)$};
+\draw[arr] (sur.south) -- (3.07,-0.61);
+\draw[arr] (resd.south) -- (5.12,-0.61);
+% contract: chain of blocks with a check mark
+\foreach \k in {0,1,2} {\node[blk] (b\k) at (2.75+\k*0.55,-1.55) {};}
+\draw[black!55, line width=0.8pt] (b0.east) -- (b1.west); \draw[black!55, line width=0.8pt] (b1.east) -- (b2.west);
+\draw[cgreen, line width=1.1pt] ($(b2.center)+(-0.12,0.0)$) -- ($(b2.center)+(-0.03,-0.1)$) -- ($(b2.center)+(0.14,0.12)$);
+\draw[arr] (3.3,-1.09) -- (b1.north);
+\node[anchor=west, font=\sffamily\fontsize{7.5}{9}\selectfont] at (4.15,-1.55) {$\sum_i\hat\phi_i=$ gain};
+% ======================= (c) key result: three bars
+\node[pan] (pc) at (8.16,0) {};
+\node[ttl] at ($(pc.north west)+(0.06,-0.05)$) {(c) Error at \textit{B}\,=\,\res{budget_main}};
+\pgfmathsetmacro{\ymax}{\res{agg_acc_b80_bestbase}*1.18}
+\begin{scope}[shift={(6.85,-1.35)}]
+  \draw[black!50] (0,0) -- (2.75,0);
+  \foreach \lab/\key/\x/\col in {\res{agg_acc_b80_bestbase_name}/agg_acc_b80_bestbase/0.45/corange, OA/agg_acc_b80_oa/1.35/cpurple, Ours/agg_acc_b80_cv/2.25/ours} {
+     \pgfmathsetmacro{\h}{2.45*\res{\key}/\ymax}
+     \fill[\col] (\x-0.27,0) rectangle (\x+0.27,\h);
+     \node[anchor=south, inner sep=1.5pt, font=\sffamily\fontsize{7.5}{9}\selectfont] at (\x,\h) {\res{\key}};
+     \node[anchor=north, inner sep=2pt, font=\sffamily\fontsize{7.5}{9}\selectfont] at (\x,0) {\lab};
+  }
+\end{scope}
+\end{tikzpicture}
+\end{document}

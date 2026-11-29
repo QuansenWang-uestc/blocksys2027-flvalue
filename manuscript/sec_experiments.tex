@@ -1,0 +1,110 @@
+\section{Experiments}\label{sec:exp}
+
+\subsection{Setup}\label{sec:setup-exp}
+
+\paragraph{Federations.}
+We use MNIST~\cite{lecun1998} with a small CNN, Fashion-MNIST~\cite{xiao2017} with a one-hidden-layer MLP, CIFAR-10~\cite{krizhevsky2009} with a small CNN, and Adult~\cite{kohavi1996} with a two-hidden-layer MLP.
+Each federation has $n=10$ clients, \res{train_size} training examples split by a Dirichlet label partition with $\alpha=0.5$~\cite{hsu2019}, and \res{rounds} FedAvg rounds with one local epoch of SGD.
+The final global test accuracy is \res{final_acc_mnist}\%, \res{final_acc_fmnist}\%, \res{final_acc_cifar10}\%, and \res{final_acc_adult}\%, respectively.
+The server validation set has \res{val_size_mlp} examples (\res{val_size_cnn} for the CNNs) from the official test split.
+In the honest scenario, all clients train normally.
+In the mixed scenario, two clients have \res{noise_pct}\% random labels, one free-rider uploads Gaussian noise with the mean honest update norm and claims the mean data size~\cite{lin2019freerider,fraboni2021freerider}, and one client holds a copy of another client's data.
+Each scenario runs with five FL seeds, which gives 40 federations.
+For each round we evaluate and store all $2^{10}=1024$ coalitions, so the exact per-round SV is the ground truth and every estimator runs offline on this table.
+
+\paragraph{Baselines.}
+We compare with permutation sampling (MC)~\cite{castro2009}, antithetic permutations (Anti)~\cite{mitchell2022}, TMC-Shapley (TMC)~\cite{ghorbani2019}, GTG-Shapley (GTG)~\cite{liu2022gtg}, KernelSHAP with paired sampling and the efficiency constraint (Kernel)~\cite{lundberg2017,covert2021}, and leave-one-out (LOO).
+TMC uses the defaults of the authors' code.
+The GTG paper does not report its thresholds, so we fix $\epsilon_i=\epsilon_b=0.001$ before any run.
+We also report the surrogate alone (OA), i.e., \cvs{} without the residual.
+
+\paragraph{Protocol and metrics.}
+A budget $B\in\{20,40,80,160,320\}$ counts distinct coalition evaluations per round, and $B=\res{budget_main}$ is the main budget.
+A sampling unit starts only if its worst-case cost fits in the remaining budget.
+Each estimator runs \res{reps} times per round with independent seeds.
+The primary metric is the relative error of the cumulative values, $\|\hat\Phi-\Phi\|_2/\|\Phi\|_2$ with $\Phi=\sum_t\phi(v_t)$, because $\Phi$ is what the contract pays out.
+All design choices of \cvs{} (plain residual permutations and a unit coefficient) were fixed on two separate development federations, and the test federations were run once.
+Significance uses a paired bootstrap over federations and repetitions (10{,}000 resamples) with Holm correction across the seven comparisons at each budget.
+
+\subsection{Main Comparison}\label{sec:main}
+
+\input{tab_main_acc.tex}
+
+\paragraph{\cvs{} has the lowest error in every setting at the main budget.}
+As shown in \cref{tab:main}, \cvs{} has the lowest mean error in all \res{wins_acc_b80} settings at $B=\res{budget_main}$.
+Averaged over the 40 federations, its relative error is \res{agg_acc_b80_cv}, compared with \res{agg_acc_b80_bestbase} for the best baseline (\res{agg_acc_b80_bestbase_name}), a reduction of \res{agg_acc_b80_red}\%.
+The paired bootstrap rejects equality with every baseline and with OA (Holm-adjusted $p\le\res{boot_acc_b80_maxp}$).
+With the cross-entropy utility, the error drops from \res{agg_loss_b80_bestbase} (\res{agg_loss_b80_bestbase_name}) to \res{agg_loss_b80_cv}, a reduction of \res{agg_loss_b80_red}\%.
+The supplementary material reports all budgets, both utilities, Spearman's $\rho$, and every bootstrap interval.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_budget_acc.pdf}
+\caption{\cvs{} needs far fewer evaluations than every baseline for the same error. Relative error of the cumulative values versus the evaluations used per round (accuracy utility, mean over two scenarios and five seeds). The star marks OA, the surrogate alone.}\label{fig:budget}
+\end{figure}
+
+\paragraph{The gain holds across budgets.}
+\cvs{} reaches the error of the best baseline at $B=320$ (\res{match320_acc_target}) with about \res{match320_acc_evals} evaluations, a \res{match320_acc_saving}-fold saving (\cref{fig:budget}).
+% TRIM-CANDIDATE T4 (only if the paper overflows after the author details are filled in: delete the next line)
+With the cross-entropy utility, it needs about \res{match320_loss_evals} evaluations for the same purpose.
+From $B=40$ upward, \cvs{} is significantly more accurate than every baseline and than OA for both utilities (Holm-adjusted $p\le\res{boot_all_b40up_maxp}$).
+The smallest budget is the exception, because only one residual permutation fits after the $n+2$ initial evaluations.
+At $B=20$, OA is more accurate than \cvs{} with the accuracy utility (\res{agg_acc_b20_oa} versus \res{agg_acc_b20_cv}, $p=\res{bt_acc_b20_oa_p}$), and it is best in \res{oawins_acc_b20} of the 8 settings.
+With the cross-entropy utility, \cvs{} stays slightly ahead on average (\res{agg_loss_b20_cv} versus \res{agg_loss_b20_oa}).
+OA does not improve with the budget, because it is biased, whereas the error of \cvs{} falls to \res{agg_acc_b320_cv} at $B=320$.
+
+\paragraph{The frozen design choices hold on the test federations.}
+Antithetic residual permutations give \res{agg_acc_b80_cv_anti} at $B=\res{budget_main}$, on par with \cvs{} (\res{agg_acc_b80_cv}), but they cost $2(n-2)$ evaluations per unit and fit no unit at $B=20$.
+A plug-in control-variate coefficient gives \res{agg_acc_b80_cv_beta} and breaks budget balance, with per-round gaps up to $\res{effgap_acc_cv_beta}$.
+
+\subsection{Why the Control Variate Works, and Where It Scales}\label{sec:why}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_why_scal.pdf}
+\caption{The residual game is small, and \cvs{} stays well below the sampling baselines with 50 and 100 clients. (a) Ratio of the residual to the true marginal range per round (median and interquartile range). (b, c) Reference-corrected relative error of the cumulative values (Fashion-MNIST, mixed scenario, accuracy utility, mean over three seeds); KernelSHAP at $B=2n$ lies above the axis (\res{scal_50_kernel_b2n_int} and \res{scal_100_kernel_b2n_int}). The star marks OA, which is below \cvs{} at every budget for $n=100$.}\label{fig:whyscal}
+\end{figure}
+
+\paragraph{The residual game has much smaller marginals.}
+For every round we compute the range of all $n2^{n-1}$ marginal contributions in the true game and in the residual game.
+The median ratio of the residual range to the true range is \res{ratio_med_acc} for accuracy and \res{ratio_med_loss} for cross-entropy, and it is below one in \res{ratio_lt1_acc}\% and \res{ratio_lt1_loss}\% of the rounds (\cref{fig:whyscal}a).
+The Hoeffding bound of permutation sampling scales with the squared range, so smaller residual ranges tighten it directly.
+As a check of \cref{prop:affine}, a federation of softmax regressions on Adult has a largest surrogate gap of $\res{sanity_lr_maxresid}$ over all coalitions and rounds, and \cvs{} returns the exact values up to rounding at every budget.
+
+\paragraph{Longer local training enlarges the residual only mildly.}
+% TRIM-CANDIDATE T3 (only if the paper overflows after the author details are filled in: delete the next line)
+\Cref{prop:bound} predicts that larger updates enlarge the residual game.
+In a post-hoc analysis (see the supplementary material), we train with two and five local epochs on Fashion-MNIST and Adult (both scenarios, five seeds, same frozen estimators).
+The median range ratio and the error of \cvs{} at $B=\res{budget_main}$ both grow with the number of epochs in \res{sens_monotone} of the 4 dataset--utility pairs, as \cref{prop:bound} predicts.
+\cvs{} lowers the error of the best baseline by at least \res{sens_min_red}\% in every case.
+
+\paragraph{\cvs{} scales to 50 and 100 clients.}
+Exact values are out of reach for $n\ge50$.
+We therefore run Fashion-MNIST federations in the mixed scenario (20\% noisy-label clients, 10\% free-riders) with three seeds, value rounds 0, 2, 4, 6, and 8 with live evaluations, and use $B\in\{2n,5n,10n,20n\}$.
+The reference is antithetic sampling with \res{scal_refevals_100} evaluations per round on average for $n=100$, on an independent seed stream.
+We subtract its estimated variance from the squared error, so the reported error is unbiased for the true squared error.
+%FILL-RESERVE The relative standard deviation of the reference itself is \res{scal_refnoise_50} for $n=50$ and \res{scal_refnoise_100} for $n=100$.
+\cvs{} estimates $\phi(s_t)$ with \res{scal_ts_100} surrogate permutations.
+\cvs{} has the lowest error of all sampling estimators in all \res{scal_cvbest_count} combinations of $n$, utility, and budget (\cref{fig:whyscal}b,c).
+At $B=10n$ with accuracy, it lowers the best baseline's error from \res{scal_50_b500_bestbase} to \res{scal_50_b500_cv} for $n=50$ and from \res{scal_100_b1000_bestbase} to \res{scal_100_b1000_cv} for $n=100$.
+With cross-entropy, the reductions at $B=10n$ are \res{scal_50_b500_red_loss}\% and \res{scal_100_b1000_red_loss}\%.
+For all \res{scal_pairs_total} pairs of $n$ and utility, \cvs{} at $B=5n$ beats every baseline at $B=20n$.
+With cross-entropy, \cvs{} beats OA from $B=\res{scal_50_cv_beats_oa_from_loss}$ for $n=50$ and from $B=\res{scal_100_cv_beats_oa_from_loss}$ for $n=100$.
+With accuracy, the break-even budget is $B=\res{scal_50_cv_beats_oa_from}$ for $n=50$ (\res{scal_50_b1000_cv} versus \res{scal_50_oa}), and for $n=100$ OA leads up to $B=20n$ (\res{scal_100_b2000_cv} versus \res{scal_100_oa}).
+%FILL-RESERVE KernelSHAP is far off at $B=2n$, but at $B=20n$ the best baseline is \res{scal_50_b1000_bestbase_name} for $n=50$ and \res{scal_100_b2000_bestbase_name} for $n=100$.
+
+\subsection{Cost and Budget Balance in Practice}\label{sec:cost}
+
+\paragraph{The surrogate is cheap with ten clients but dominates the time with 100.}
+With ten clients, the surrogate table of all 1024 coalitions and its exact SV take \res{tsur_ms_mnist}--\res{tsur_ms_fmnist}\,ms on one CPU thread.
+This equals \res{tsur_equiv_cifar10} coalition evaluations on CIFAR-10 and \res{tsur_equiv_adult} on Adult, whose tiny MLP makes one evaluation very cheap.
+Even if we charge this time as extra evaluations, \cvs{} at $B=\res{budget_main}$ beats every baseline at $B=160$ on all \res{tm_cv_wins_all} datasets (e.g., \res{tm_adult_cv80} versus \res{tm_adult_best160} on Adult).
+For $n=100$, the surrogate permutations take \res{scal_tsur_100}\,s of the \res{scal_wall_100_cv}\,s that \cvs{} needs per round at $B=10n$, against \res{scal_wall_100_mc}\,s for MC with this small MLP.
+The surrogate time does not grow with the model size, whereas the time per evaluation does.
+%FILL-RESERVE With 50 clients, \cvs{} needs \res{scal_wall_50_cv}\,s per round at $B=10n$, of which \res{scal_tsur_50}\,s is the surrogate, against \res{scal_wall_50_mc}\,s for MC.
+
+\paragraph{Only unbiased estimators can be settled without adjustment.}
+At $B=\res{budget_main}$, the sum of the per-round values differs from the round's gain by more than one fixed-point unit ($10^{-6}$) for \res{effviol_tmc}\% of the TMC estimates and \res{effviol_gtg}\% of the GTG estimates.
+OA splits the surrogate gain $s_t(\N)-s_t(\emptyset)$ instead of the true gain, so \res{effviol_oa}\% of its estimates fail this check.
+MC, Anti, Kernel, and \cvs{} never fail it.
+A contract that checks exact budget balance would thus reject the biased estimators unless the server renormalizes them, which changes their values.

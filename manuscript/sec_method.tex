@@ -1,0 +1,103 @@
+\section{Problem Setup}\label{sec:setup}
+
+\paragraph{Per-round federated game.}
+A server trains a model $f(x;\theta)$ with $n$ clients $\N=\{1,\dots,n\}$ by FedAvg~\cite{mcmahan2017}.
+In round $t$, client $i$ receives the global model $\theta^t$, trains locally, and uploads the update $\Delta_i^t$ together with its claimed data size $w_i>0$.
+Following MR~\cite{song2019} and GTG-Shapley~\cite{liu2022gtg}, the model of a coalition $S\subseteq\N$ is reconstructed from the recorded updates:
+\begin{equation}\label{eq:recon}
+\theta^t_S=\theta^t+\sum_{i\in S}\frac{w_i}{w_S}\Delta_i^t,\qquad w_S=\sum_{i\in S}w_i,\qquad \theta^t_\emptyset=\theta^t .
+\end{equation}
+The server holds a validation set $D=\{(x_j,y_j)\}_{j=1}^m$.
+The utility of a coalition is $v_t(S)=\frac{1}{m}\sum_{j}u\big(f(x_j;\theta^t_S),y_j\big)$.
+We use two per-example utilities: accuracy, $u=\mathbb{1}[\arg\max_k f_k=y]$, and negative cross-entropy.
+
+\paragraph{Shapley value and settlement.}
+The SV of client $i$ in round $t$ is
+\begin{equation}\label{eq:sv}
+\begin{aligned}
+\phi_i(v_t)&=\sum_{S\subseteq\N\setminus\{i\}}\frac{|S|!\,(n-|S|-1)!}{n!}\big[v_t(S\cup\{i\})-v_t(S)\big]\\
+&=\E_{\pi}\big[v_t(P^\pi_i\cup\{i\})-v_t(P^\pi_i)\big],
+\end{aligned}
+\end{equation}
+where $\pi$ is a uniform random permutation of $\N$ and $P^\pi_i$ is the set of clients before $i$ in $\pi$.
+The cumulative value $\Phi_i=\sum_t\phi_i(v_t)$ is what the contract pays out over training.
+Efficiency states that $\sum_i\phi_i(v_t)=v_t(\N)-v_t(\emptyset)$, so the round's gain is split without deficit or surplus.
+Exact computation needs all $2^n$ utilities.
+An estimator receives a budget $B$ of distinct utility evaluations per round, where one evaluation reconstructs one coalition model and runs it on $D$.
+
+\section{\cvs{}}\label{sec:method}
+
+\paragraph{Output-averaging surrogate.}
+Let $z_{ij}=f(x_j;\theta^t+\Delta_i^t)$ be the output of client $i$'s local model on validation example $j$.
+The server computes these $nm$ outputs with $n$ forward passes and caches them.
+These passes coincide with the singleton evaluations $v_t(\{i\})$, and we count them in the budget.
+The surrogate game averages outputs instead of parameters:
+\begin{equation}\label{eq:surrogate}
+s_t(S)=\frac{1}{m}\sum_{j=1}^m u\Big(\sum_{i\in S}\frac{w_i}{w_S}z_{ij},\,y_j\Big),\qquad s_t(\emptyset)=v_t(\emptyset).
+\end{equation}
+Evaluating $s_t(S)$ costs $O(|S|\,m\,K)$ arithmetic on cached outputs, where $K$ is the output dimension.
+It needs no parameter aggregation and no forward pass.
+For every $i$, $s_t(\{i\})=v_t(\{i\})$, since the model of a singleton is the local model itself.
+
+\paragraph{Estimator.}
+By the linearity of the SV, $\phi(v_t)=\phi(s_t)+\phi(r_t)$ with the residual game $r_t=v_t-s_t$.
+\cvs{} computes $\phi(s_t)$ to high precision from cached outputs and estimates $\phi(r_t)$ by permutation sampling:
+\begin{equation}\label{eq:cv}
+\hat\phi_i=\phi_i(s_t)+\frac{1}{T}\sum_{k=1}^{T}\big[r_t(P^{\pi_k}_i\cup\{i\})-r_t(P^{\pi_k}_i)\big].
+\end{equation}
+For $n\le 12$ we compute $\phi(s_t)$ exactly by enumerating all coalitions of the surrogate game.
+For larger $n$ we use $T_s$ cheap permutations of the surrogate game, with $T_s$ much larger than $T$.
+Algorithm~S1 in the supplementary material (\suppurl) gives the pseudocode.
+A permutation evaluates at most $n-2$ new coalitions, because $r_t(\emptyset)=0$, the singletons are cached, and $v_t(\N)$ is evaluated once.
+
+
+\subsection{Properties}\label{sec:theory}
+
+\begin{proposition}[Unbiasedness and exact budget balance]\label{prop:unbiased}
+If $\phi(s_t)$ is computed exactly or by an independent unbiased permutation estimate, then $\E[\hat\phi_i]=\phi_i(v_t)$ for every $i$ and every $T\ge1$.
+Moreover, $\sum_i\hat\phi_i=v_t(\N)-v_t(\emptyset)$ holds in every realization when $\phi(s_t)$ is exact or a permutation estimate.
+Clients that are interchangeable in both $v_t$ and $s_t$ receive identically distributed estimates.
+\end{proposition}
+\begin{proof}
+Each sampled marginal is an unbiased estimate of $\phi_i(r_t)$ by \cref{eq:sv}, and $\phi(v_t)=\phi(s_t)+\phi(r_t)$ by linearity.
+The marginals of one permutation telescope to $r_t(\N)-r_t(\emptyset)$.
+Exact or permutation-based $\phi(s_t)$ sums to $s_t(\N)-s_t(\emptyset)$.
+Adding both parts gives $v_t(\N)-v_t(\emptyset)$, since $s_t(\emptyset)=v_t(\emptyset)$.
+Symmetry follows because the permutation distribution is invariant to swapping $i$ and $j$.
+\end{proof}
+
+\begin{proposition}[Exactness for output-affine models]\label{prop:affine}
+If $f(x;\theta)$ is affine in $\theta$ (e.g., multinomial logistic regression), then $s_t\equiv v_t$ for any per-example utility $u$.
+\cvs{} then returns the exact SV after $n+2$ evaluations.
+\end{proposition}
+\begin{proof}
+Let $f$ be affine in $\theta$. The weights $w_i/w_S$ sum to one, so
+$f(x;\theta^t_S)=\sum_{i\in S}\frac{w_i}{w_S}f(x;\theta^t+\Delta^t_i)$.
+Both games therefore agree on every coalition.
+\end{proof}
+
+\begin{proposition}[Second-order residual]\label{prop:bound}
+Let $D_t=\max_i\|\Delta_i^t\|_2$.
+Assume that $u(\cdot,y)$ is $G$-Lipschitz in the outputs and that $\|f(x;\theta^t+\delta)-f(x;\theta^t)-J_x\delta\|_2\le\frac{L}{2}\|\delta\|_2^2$ for all $x\in D$ and $\|\delta\|_2\le D_t$, where $J_x$ is the output Jacobian at $\theta^t$.
+Then $|r_t(S)|\le GLD_t^2$ for every coalition $S$, and for every $\epsilon>0$
+\begin{equation}\label{eq:hoeffding}
+\Pr\big(|\hat\phi_i-\phi_i(v_t)|\ge\epsilon\big)\le 2\exp\!\Big(-\frac{T\epsilon^2}{8G^2L^2D_t^4}\Big).
+\end{equation}
+\end{proposition}
+\begin{proof}[sketch]
+Let $\delta_S=\sum_{i\in S}\frac{w_i}{w_S}\Delta_i^t$, so $\|\delta_S\|\le D_t$.
+The coalition output $f(x;\theta^t_S)$ and the averaged output $\sum_{i\in S}\frac{w_i}{w_S}z_i$ share the terms $f(x;\theta^t)+J_x\delta_S$, and their remainders are each at most $\frac{L}{2}D_t^2$.
+They thus differ by at most $LD_t^2$, so $|r_t(S)|\le GLD_t^2$.
+Each residual marginal lies in an interval of length $4GLD_t^2$, and Hoeffding's inequality~\cite{hoeffding1963} for the mean of $T$ independent marginals gives \cref{eq:hoeffding}.
+The supplementary material gives the full proof.
+\end{proof}
+
+Plain permutation sampling has the same bound with the range of the true marginals, which is first-order in the update size because the term $J_x\delta$ does not cancel.
+The control variate thus removes the first-order part of the sampling error.
+The bound covers cross-entropy, which is $\sqrt{2}$-Lipschitz in the logits, but not accuracy, and its constant $L$ is a worst-case curvature bound, so it explains the scaling rather than predicting the error.
+
+\paragraph{Cost.}
+Per round, \cvs{} uses $n+2$ evaluations before its first residual permutation and at most $n-2$ new evaluations per permutation.
+Exact $\phi(s_t)$ costs $O(2^n n\,mK)$ arithmetic on cached outputs, and the Monte Carlo variant costs $O(T_s n\,mK)$.
+Neither touches model parameters, and \cref{sec:cost} reports the measured time.
+The server sees the same local models as in MR and GTG-Shapley, so the surrogate reveals nothing new about client data.

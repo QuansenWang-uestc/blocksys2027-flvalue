@@ -1,0 +1,47 @@
+\section{Scalability Protocol and Additional Results}\label{sec:s-scal}
+
+For $n\in\{50,100\}$ we run Fashion-MNIST federations with the MLP of the main study, \res{train_size} training examples, a Dirichlet partition with $\alpha=0.5$, 20\% noisy-label clients, and 10\% free-riders (no duplicated client), with FL seeds 0, 1, and 2.
+We value rounds 0, 2, 4, 6, and 8 with live utility evaluations.
+For each valued round we draw a reference with antithetic permutation sampling on an independent seed stream and record, for every client, the variance of the reference mean across permutation pairs.
+For an independent unbiased reference $\Phi^{\mathrm{ref}}$, $\E\|\hat\Phi-\Phi^{\mathrm{ref}}\|^2=\E\|\hat\Phi-\Phi\|^2+\mathrm{tr}\,\mathrm{Var}(\Phi^{\mathrm{ref}})$.
+We therefore report $\sqrt{\max(0,\overline{\|\hat\Phi-\Phi^{\mathrm{ref}}\|^2}-\mathrm{tr}\,\widehat{\mathrm{Var}}(\Phi^{\mathrm{ref}}))}/\|\Phi^{\mathrm{ref}}\|$, where the bar averages over five repetitions, and then average over the three seeds.
+The relative standard deviation of the reference itself is \res{scal_refnoise_50} for $n=50$ and \res{scal_refnoise_100} for $n=100$ (accuracy utility).
+\cvs{} uses \res{scal_ts_100} permutations of the surrogate game per round; this took \res{scal_tsur_50}\,s for $n=50$ and \res{scal_tsur_100}\,s for $n=100$ on one thread.
+The surrogate estimate is shared by the five repetitions of a round, so its own Monte Carlo error is part of the reported error of \cvs{} and OA.
+The first repetition of each estimator runs without the shared evaluation cache; its wall time per round at $B=10n$ is
+\res{scal_wall_100_mc}\,s (MC), \res{scal_wall_100_kernel}\,s (Kernel), and \res{scal_wall_100_cv}\,s (\cvs{}, including the surrogate) for $n=100$ on one thread of a shared machine.
+
+\begin{table}[h]
+\centering
+\caption{Reference-corrected relative error of $\Phi$ for $n=50$ and $n=100$ at $B=10n$ (five valued rounds, five repetitions, mean over three seeds) for both utilities, and per seed for the accuracy utility.}\label{tab:scal}
+\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+& MC & Anti & TMC & GTG & Kernel & OA & \cvs{}\\
+\midrule
+$n=50$, accuracy, mean & \res{scal_50_b500_mc} & \res{scal_50_b500_anti} & \res{scal_50_b500_tmc} & \res{scal_50_b500_gtg} & \res{scal_50_b500_kernel} & \res{scal_50_oa} & \res{scal_50_b500_cv}\\
+$n=50$, cross-entropy, mean & \res{scal_50_b500_mc_loss} & \res{scal_50_b500_anti_loss} & \res{scal_50_b500_tmc_loss} & \res{scal_50_b500_gtg_loss} & \res{scal_50_b500_kernel_loss} & \res{scal_50_oa_loss} & \res{scal_50_b500_cv_loss}\\
+\quad accuracy, seed 0 & \res{scal_50_s0_b500_mc} & \res{scal_50_s0_b500_anti} & \res{scal_50_s0_b500_tmc} & \res{scal_50_s0_b500_gtg} & \res{scal_50_s0_b500_kernel} & \res{scal_50_s0_oa} & \res{scal_50_s0_b500_cv}\\
+\quad accuracy, seed 1 & \res{scal_50_s1_b500_mc} & \res{scal_50_s1_b500_anti} & \res{scal_50_s1_b500_tmc} & \res{scal_50_s1_b500_gtg} & \res{scal_50_s1_b500_kernel} & \res{scal_50_s1_oa} & \res{scal_50_s1_b500_cv}\\
+\quad accuracy, seed 2 & \res{scal_50_s2_b500_mc} & \res{scal_50_s2_b500_anti} & \res{scal_50_s2_b500_tmc} & \res{scal_50_s2_b500_gtg} & \res{scal_50_s2_b500_kernel} & \res{scal_50_s2_oa} & \res{scal_50_s2_b500_cv}\\
+\midrule
+$n=100$, accuracy, mean & \res{scal_100_b1000_mc} & \res{scal_100_b1000_anti} & \res{scal_100_b1000_tmc} & \res{scal_100_b1000_gtg} & \res{scal_100_b1000_kernel} & \res{scal_100_oa} & \res{scal_100_b1000_cv}\\
+$n=100$, cross-entropy, mean & \res{scal_100_b1000_mc_loss} & \res{scal_100_b1000_anti_loss} & \res{scal_100_b1000_tmc_loss} & \res{scal_100_b1000_gtg_loss} & \res{scal_100_b1000_kernel_loss} & \res{scal_100_oa_loss} & \res{scal_100_b1000_cv_loss}\\
+\quad accuracy, seed 0 & \res{scal_100_s0_b1000_mc} & \res{scal_100_s0_b1000_anti} & \res{scal_100_s0_b1000_tmc} & \res{scal_100_s0_b1000_gtg} & \res{scal_100_s0_b1000_kernel} & \res{scal_100_s0_oa} & \res{scal_100_s0_b1000_cv}\\
+\quad accuracy, seed 1 & \res{scal_100_s1_b1000_mc} & \res{scal_100_s1_b1000_anti} & \res{scal_100_s1_b1000_tmc} & \res{scal_100_s1_b1000_gtg} & \res{scal_100_s1_b1000_kernel} & \res{scal_100_s1_oa} & \res{scal_100_s1_b1000_cv}\\
+\quad accuracy, seed 2 & \res{scal_100_s2_b1000_mc} & \res{scal_100_s2_b1000_anti} & \res{scal_100_s2_b1000_tmc} & \res{scal_100_s2_b1000_gtg} & \res{scal_100_s2_b1000_kernel} & \res{scal_100_s2_oa} & \res{scal_100_s2_b1000_cv}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Settlement Contract Interface and Checks}\label{sec:s-contract}
+
+\texttt{RewardLedger} (Solidity \res{solc_version}) exposes five functions.
+\texttt{commitUpdates} takes a round index and a hash; it stores the hash of the round's updates and the block number.
+\texttt{settleRound} takes the round, the client addresses, the signed values, and the gain.
+It requires that the values sum to the gain, credits each client, derives the seed from the hash of the block after the commit, and stores a digest of the values.
+\texttt{commitValueRoot} stores a Merkle root of the (client, value) leaves instead, and \texttt{claim} lets a client credit its own value with a Merkle proof.
+\texttt{credit} returns the signed balance of an address.
+The gas script deploys two fresh contracts for each $n$ (one per mode), settles the real \cvs{} estimates of every valued round in both modes, and checks after the last round that every on-chain credit equals the sum of the client's settled fixed-point values.
+A separate script settles synthetic values and confirms that a settlement whose values do not sum to the gain reverts.
+The contract source and both scripts are in \texttt{code/chain/} of the release archive at \suppurl.

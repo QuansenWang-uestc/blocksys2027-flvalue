@@ -1,0 +1,44 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\usepackage{cleveref}
+
+% ---- single source of numbers: every result is \res{key}, defined in numbers.tex ----
+\newcommand{\res}[1]{\ifcsname res@#1\endcsname\csname res@#1\endcsname\else\textcolor{red}{\textsf{TBD}}\fi}
+\newcommand{\defres}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
+\input{numbers.tex}
+
+\newcommand{\cvs}{CV-Shapley}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathcal{N}}
+\definecolor{ours}{HTML}{D55E00}
+\definecolor{cblue}{HTML}{0072B2}
+\definecolor{cgreen}{HTML}{009E73}
+\definecolor{corange}{HTML}{E69F00}
+\definecolor{csky}{HTML}{56B4E9}
+\definecolor{cpurple}{HTML}{CC79A7}
+\definecolor{panel}{HTML}{F4F6F8}
+
+\begin{document}
+\title{Unbiased and Budget-Balanced Shapley Valuation of Federated Clients for On-Chain Reward Settlement}
+\titlerunning{Unbiased, Budget-Balanced Federated Shapley Valuation}
+\input{authors.tex}
+\maketitle
+
+\input{sec_abstract.tex}
+\input{sec_intro.tex}
+\input{sec_related.tex}
+\input{sec_method.tex}
+\input{sec_chain.tex}
+\input{sec_experiments.tex}
+\input{sec_conclusion.tex}
+
+\bibliographystyle{splncs04}
+\bibliography{refs}
+\end{document}
