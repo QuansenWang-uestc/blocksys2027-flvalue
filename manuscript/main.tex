@@ -1,4 +1,4 @@
-\documentclass[runningheads]{llncs}
+\documentclass[runningheads,a4paper]{llncs}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -14,7 +14,6 @@
 \newcommand{\defres}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
 \input{numbers.tex}
 
-\newcommand{\cvs}{CV-Shapley}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\N}{\mathcal{N}}
 \definecolor{ours}{HTML}{D55E00}
@@ -26,8 +25,8 @@
 \definecolor{panel}{HTML}{F4F6F8}
 
 \begin{document}
-\title{Unbiased and Budget-Balanced Shapley Valuation of Federated Clients for On-Chain Reward Settlement}
-\titlerunning{Unbiased, Budget-Balanced Federated Shapley Valuation}
+\title{Curvature-Aware Shapley Valuation of Federated Clients with Auditable On-Chain Settlement}
+\titlerunning{Curvature-Aware Federated Shapley Valuation}
 \input{authors.tex}
 \maketitle
 
@@ -39,6 +38,8 @@
 \input{sec_experiments.tex}
 \input{sec_conclusion.tex}
 
+% DOIs are kept in refs.bib (checked by verify_bib) but not printed, to fit the page limit
+\renewcommand{\doi}[1]{}
 \bibliographystyle{splncs04}
 \bibliography{refs}
 \end{document}

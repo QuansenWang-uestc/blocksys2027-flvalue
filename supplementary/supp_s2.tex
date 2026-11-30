@@ -1,37 +1,42 @@
-\section{Additional Derivations}\label{sec:s-theory}
+\section{Held-out Protocol and Full Results}\label{sec:s2}
 
-\paragraph{Pseudocode.}
-Algorithm~\ref{alg:s-cv} gives \cvs{} for one round.
-A permutation evaluates at most $n-2$ new coalitions, because $r_t(\emptyset)=0$, the singletons are cached, and $v_t(\N)$ is evaluated once.
+\paragraph{Federations.}
+Group A: the Fashion-MNIST (MLP), MNIST (CNN), CIFAR-10 (CNN), Adult (MLP) and SVHN (CNN, never used during development), each with the mixed and the non-IID scenario and FL seeds 7001--7003; 20 rounds of FedAvg with one local epoch, of which rounds 0, 4, 8, 12 and 16 are valued.
+Group B: CIFAR-10 with ResNet-18 (GroupNorm with two groups per layer), SGD with learning rate 0.02 and momentum 0.9, batch size 64, two local epochs, 50{,}000 training examples, 40 rounds, valued rounds 24, 29, 34 and 39.
+For groups A and B the server evaluates all $2^{10}$ coalition models of every valued round on its validation set and stores their logits, so that every estimator runs on the same table and the exact SV is known.
+Group C: Fashion-MNIST (MLP) and SVHN (CNN), mixed scenario, $n\in\{50,100\}$, seeds 7001--7003, valued rounds 0, 2, 4, 6 and 8, with live evaluations on one GPU.
+Each estimator runs 10 times per round in groups A and B and 5 times in group C, with independent seeds.
 
-\input{alg_cv.tex}
+\paragraph{Reference for $n\ge50$.}
+For each valued round we draw $2\cdot10^4$ antithetic permutation pairs on an independent seed stream and record, for every client, the variance of the reference mean.
+For an independent unbiased reference $\phi^{\mathrm{ref}}$, $\E\|\hat\phi-\phi^{\mathrm{ref}}\|^2=\E\|\hat\phi-\phi\|^2+\mathrm{tr}\,\mathrm{Var}(\phi^{\mathrm{ref}})$, so we report
+\[
+\sqrt{\max\big(0,\|\hat\phi-\phi^{\mathrm{ref}}\|^2-\mathrm{tr}\,\widehat{\mathrm{Var}}\big)\big/\big(\|\phi^{\mathrm{ref}}\|^2-\mathrm{tr}\,\widehat{\mathrm{Var}}\big)} .
+\]
 
-\paragraph{Full proof of Proposition~3.}
-\begin{proof}
-Let $\alpha_i=w_i/w_S$ and $\delta_S=\sum_{i\in S}\alpha_i\Delta_i^t$, so $\|\delta_S\|\le D_t$.
-By the assumption, $f(x;\theta^t_S)=f(x;\theta^t)+J_x\delta_S+R_0$ and $\sum_{i\in S}\alpha_i z_i=f(x;\theta^t)+J_x\delta_S+\sum_{i\in S}\alpha_iR_i$, with $\|R_0\|,\|R_i\|\le\frac{L}{2}D_t^2$.
-The two outputs differ by at most $LD_t^2$, so $|r_t(S)|\le GLD_t^2$ after averaging over $D$.
-Each residual marginal therefore lies in an interval of length $4GLD_t^2$.
-Hoeffding's inequality~\cite{hoeffding1963} for the mean of $T$ independent marginals gives Eq.~(5) of the paper.
-\end{proof}
+\paragraph{Baseline settings.}
+TMC truncates a permutation once the prefix utility stays within 1\% of $|v(\N)|$ for more than five positions, as in the authors' code~\cite{ghorbani2019}.
+GTG-Shapley uses within-round truncation with $\epsilon\in\{10^{-3},10^{-2}\}$, a round-robin first position, and its convergence rule~\cite{liu2022gtg}.
+KernelSHAP uses paired sampling of coalition sizes and the efficiency constraint~\cite{covert2021}.
+Owen sampling uses a midpoint grid of inclusion probabilities on $[0,\frac12]$ with complement coalitions (halved Owen)~\cite{okhrati2021owen}, with as many grid points as the budget allows.
+Regression-adjusted MC spends half of the budget on a kernel-weighted additive fit and the other half on permutation sampling of its residual~\cite{witter2025}.
+OA-CV is the unbiased control variate with the OA surrogate and unit coefficient, and CV-$\beta$ fits one coefficient per client.
+Every estimator that is not balanced is renormalized by adding the missing gain uniformly.
 
-\paragraph{Variance of \cvs{}.}
-Fix round $t$ and client $i$.
-Let $a=v_t(P^\pi_i\cup\{i\})-v_t(P^\pi_i)$ and $c=s_t(P^\pi_i\cup\{i\})-s_t(P^\pi_i)$ be the true and surrogate marginals under a uniform permutation $\pi$.
-Plain permutation sampling with $T$ permutations has variance $\mathrm{Var}(a)/T$.
-With exact $\phi(s_t)$, \cvs{} has variance $\mathrm{Var}(a-c)/T=\big(\mathrm{Var}(a)+\mathrm{Var}(c)-2\,\mathrm{Cov}(a,c)\big)/T$.
-It therefore has lower variance per permutation whenever $\mathrm{Cov}(a,c)>\mathrm{Var}(c)/2$.
-The plug-in coefficient $\beta_i=\mathrm{Cov}(a,c)/\mathrm{Var}(c)$ minimizes $\mathrm{Var}(a-\beta c)$, but estimating it from the same samples introduces bias, and a client-specific $\beta_i$ breaks exact efficiency because $\sum_i\beta_i\phi_i(s_t)$ and the residual marginals no longer telescope.
-This is why we fix $\beta=1$.
-\cvs{} also spends $n+2$ evaluations before its first residual permutation, so with a fixed budget $B$ it uses $\lfloor(B-n-2)/(n-2)\rfloor$ residual permutations, compared with $\lfloor(B-2)/(n-1)\rfloor$ permutations for plain sampling.
+\paragraph{Free-riders and noisy clients.}
+On the \res{fr_nfed} mixed federations of group A at $B=5n$ (accuracy utility), CALM's mean absolute error on the free-rider's per-round value is \res{fr_err_calm} of $\|\phi_t\|$, against \res{fr_err_oarenorm} for renormalized OA, \res{fr_err_cvold} for OA-CV, \res{fr_err_mcr} for MC and \res{fr_err_oaprop} for proportional renormalization.
+On noisy-label clients, CALM and renormalized OA are close (\res{noisy_err_calm} vs.\ \res{noisy_err_oarenorm}; MC \res{noisy_err_mcr}).
 
-\paragraph{First-order size of the true marginals.}
-Under the assumption of Proposition~3 in the paper, $v_t(S)=U_0+\frac{1}{m}\sum_j g_j^\top J_{x_j}\delta_S+O(D_t^2)$, where $g_j$ is the gradient of $u$ with respect to the output at $f(x_j;\theta^t)$.
-Adding client $i$ to $S$ changes $\delta_S$ by $\frac{w_i}{w_{S\cup\{i\}}}(\Delta_i^t-\delta_S)$, which has norm up to $2D_t$.
-The true marginal thus contains a first-order term in $D_t$, whose size depends on how well the client's update aligns with the validation gradient.
-The surrogate game reproduces exactly this first-order term, so the residual marginal keeps only the $O(D_t^2)$ part.
+\paragraph{Server time.}
+\Cref{fig:s-time} plots each estimator's held-out error against measured server time per round.
+For ResNet-18 (group B), time is the number of distinct evaluations times the measured cost of one evaluation of that federation (aggregation and a forward pass over the validation set on one RTX~4090), plus the measured server overhead of the estimator.
+For 100 clients (group C), time is the measured wall time of the live run on one GPU, which other users shared, so small differences are not meaningful.
 
-\paragraph{Budget balance of truncated estimators.}
-For one permutation, the marginals of TMC-Shapley and GTG-Shapley telescope to $v_t(\text{last evaluated prefix})-v_t(\emptyset)$ instead of $v_t(\N)-v_t(\emptyset)$.
-The gap is at most the truncation tolerance (TMC: $0.01|v_t(\N)|$; GTG: $\epsilon_i$), and GTG returns all zeros when the round's gain is below $\epsilon_b$.
-KernelSHAP with the efficiency constraint and all permutation-based estimators without truncation are exactly budget-balanced up to floating-point error.
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_time.pdf}
+\caption{CALM is the most accurate method at every server time. Error versus server time per round on the held-out federations (accuracy utility); markers are the budgets $3n$, $5n$, $10n$, $20n$.}\label{fig:s-time}
+\end{figure}
+
+\input{tab_s2a.tex}
+\input{tab_s2b.tex}

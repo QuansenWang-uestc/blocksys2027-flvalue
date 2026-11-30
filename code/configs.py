@@ -4,6 +4,9 @@ DATA = {
     "fmnist": dict(dataset="fmnist", model="mlp", lr=0.05, train_size=20000),
     "mnist": dict(dataset="mnist", model="cnn", lr=0.05, train_size=20000, val_size=500),
     "cifar10": dict(dataset="cifar10", model="cnn", lr=0.05, train_size=20000, val_size=500),
+    "cifar10_r18": dict(dataset="cifar10", model="resnet18gn", lr=0.05, train_size=50000, batch=64),
+    "cifar10_r18m": dict(dataset="cifar10", model="resnet18gn", lr=0.02, momentum=0.9, train_size=50000, batch=64),
+    "svhn": dict(dataset="svhn", model="cnn", lr=0.05, train_size=20000, val_size=500),
     "adult": dict(dataset="adult", model="mlp", lr=0.05, train_size=20000),
 }
 

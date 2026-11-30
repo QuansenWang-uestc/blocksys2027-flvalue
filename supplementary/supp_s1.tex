@@ -1,44 +1,51 @@
-\section{Implementation Details}\label{sec:s-impl}
+\section{CALM in Detail}\label{sec:s1}
 
-\paragraph{Models and training.}
-Fashion-MNIST uses an MLP with one hidden layer of 128 ReLU units.
-MNIST and CIFAR-10 use a small CNN with two $5\times5$ convolutions (8 and 16 channels), each followed by ReLU and $2\times2$ max pooling, then a 64-unit hidden layer.
-Adult uses an MLP with hidden layers of 64 and 32 units on one-hot categorical and standardized numerical features (the \texttt{fnlwgt} column is dropped).
-All clients run one local epoch of SGD with learning rate $0.05$ and batch size 32 in every round.
-The server aggregates all ten clients with FedAvg weights equal to their claimed data sizes.
-Each federation draws \res{train_size} training examples, partitions them with a Dirichlet label partition ($\alpha=0.5$, at least 20 examples per client), and runs \res{rounds} rounds.
-The validation set for the utility has \res{val_size_mlp} examples for the MLPs and \res{val_size_cnn} for the CNNs; it is drawn from the official test split, and a disjoint set of 2{,}000 test examples measures the global accuracy.
+\paragraph{Derivation of the surrogate.}
+Fix a round and a coordinate (validation example $j$, class $c$) of the logit map $f$.
+Let $\delta_S=\sum_{i\in S}a_i\Delta_i$ with $a_i=w_i/w_S$.
+The second-order expansion is $f(\theta+\delta_S)=f(\theta)+J\delta_S+\frac12\delta_S^\top\nabla^2f\,\delta_S+o(\|\delta_S\|^2)$.
+For a singleton this gives $z_i=f(\theta)+J\Delta_i+\frac12H_{ii}$ with $H_{il}=\Delta_i^\top\nabla^2f\,\Delta_l$.
+Hence, using $\sum_{i\in S}a_i=1$,
+\[
+f(\theta+\delta_S)=\sum_{i\in S}a_iz_i+\tfrac12\Big(\sum_{i,l\in S}a_ia_lH_{il}-\sum_{i\in S}a_iH_{ii}\Big)+o(\|\delta_S\|^2).
+\]
+With $H_{ii}=g_i+2h_i$ and $H_{il}=h_i+h_l$ ($i\ne l$), $\sum_{i\ne l}a_ia_l(h_i+h_l)=2\sum_ia_ih_i(1-a_i)$, and the bracket equals
+\[
+\textstyle\sum_ia_i^2g_i+2\sum_ia_ih_i-\sum_ia_ig_i-2\sum_ia_ih_i=-\sum_ia_i(1-a_i)g_i .
+\]
+This yields Eq.~(5) of the paper.
+A free-rider's random update $\Delta_f$ is almost orthogonal to $J$ and to the other updates, so its effect on a coalition is $\frac12a_f^2H_{ff}$, quadratic in its weight.
+OA instead charges $a_f(z_f-\dots)$, which is linear in its weight and therefore too large whenever $a_f<1$.
 
-\paragraph{Mixed scenario.}
-Clients 0 and 1 replace \res{noise_pct}\% of their labels with uniformly random classes.
-Client 2 is a free-rider: it does not train, uploads a Gaussian vector rescaled to the mean norm of the honest updates of that round, and claims the mean honest data size.
-Client 3 holds an exact copy of client 4's data and trains with its own randomness.
-
-\paragraph{Estimators.}
-All estimators share one counting oracle per round.
-A coalition that was already evaluated in the same run is free.
-MC and TMC start a permutation only if $n-1$ new evaluations fit in the budget; Anti needs $2(n-1)$; KernelSHAP needs 2 per paired sample; GTG needs $n-1$; \cvs{} first spends $n+2$ evaluations ($v_t(\emptyset)$, $v_t(\N)$, and the $n$ local models) and then $n-2$ per residual permutation.
-TMC uses tolerance $0.01\,|v_t(\N)|$ and truncates after more than five consecutive positions within tolerance, as in the authors' code.
-GTG uses guided sampling with the first position cycling through all clients, within-round and between-round truncation with $\epsilon=0.001$ (and $0.01$ in the ablation), and the convergence rule of its Eq.~(10) with threshold $0.05$ over the last ten permutations.
-KernelSHAP samples coalition sizes from the Shapley kernel, pairs each coalition with its complement, and solves the efficiency-constrained least-squares problem with a pseudo-inverse.
-For $n=10$, \cvs{} computes $\phi(s_t)$ exactly from the cached outputs of the $1024$ surrogate coalitions.
-
-\paragraph{Ground truth and storage.}
-For every round we evaluate all $2^{10}$ coalition models once, store both utilities, and compute the exact SV by \cref{eq:s-sv}.
-Every estimator then runs offline on the stored table, so all methods see identical utilities.
-This ``generate once, evaluate many times'' protocol makes the evaluation-count budget hardware-independent.
-
-\begin{equation}\label{eq:s-sv}
-\phi_i(v_t)=\sum_{S\subseteq\N\setminus\{i\}}\frac{|S|!\,(n-|S|-1)!}{n!}\big[v_t(S\cup\{i\})-v_t(S)\big].
+\paragraph{Fitting system.}
+Let $\mathcal{F}$ be the fitting coalitions and let row $S$ of $M\in\mathbb{R}^{(|\mathcal{F}|+1)\times n}$ be $M_{S,i}=-\frac12a_i(S)(1-a_i(S))$ for $i\in S$ and $0$ otherwise (the last row is $S=\N$).
+Stacking the logit residuals $R_S=\mathrm{vec}\big(z(S)-\sum_{i\in S}a_i(S)z_i\big)\in\mathbb{R}^{mK}$ gives
+\begin{equation}\label{eq:s-fit}
+\hat g=(M^\top M+\lambda I)^{-1}M^\top R,\qquad \lambda=10^{-6},
 \end{equation}
+one $n\times n$ solve shared by all $mK$ coordinates.
+If the logits are exactly quadratic with the assumed structure, $R=Mg$, and $\hat g\to g$ as $\lambda\to0$ whenever $M$ has full column rank.
 
-\paragraph{Run details.}
-All runs use CPU only (one thread per process).
-The test federations use FL seeds 0--4, the scalability runs use seeds 0--2, and the development federations use seeds 100 and 101.
-Every estimator repetition uses its own random stream, derived from the FL seed, the method name, the budget, the repetition, and the round.
+\paragraph{Prefix sums.}
+For a permutation $\pi$ with prefix weights $W_k=\sum_{l\le k}w_{\pi_l}$,
+\begin{equation}\label{eq:s-prefix}
+\begin{gathered}
+\hat z(P_k)=\frac{A_k}{W_k}-\frac12\Big(\frac{G_k}{W_k}-\frac{Q_k}{W_k^2}\Big),\\
+A_k=\sum_{l\le k}w_{\pi_l}z_{\pi_l},\quad G_k=\sum_{l\le k}w_{\pi_l}g_{\pi_l},\quad Q_k=\sum_{l\le k}w_{\pi_l}^2g_{\pi_l}.
+\end{gathered}
+\end{equation}
+$A$, $G$, $Q$ are cumulative sums along the permutation, so a batch of $b$ permutations costs $O(b\,n\,mK)$ arithmetic.
 
-\paragraph{Pilot and frozen choices.}
-Before the test seeds, we ran two development federations (Fashion-MNIST, mixed scenario, seeds 100 and 101).
-On them we compared plain and antithetic residual permutations and a unit versus a plug-in control-variate coefficient.
-We kept plain permutations and the unit coefficient, which keeps unbiasedness and exact efficiency.
-The development results are not part of the reported tables.
+\paragraph{Integer form for the contract.}
+Multiplying Eq.~(5) by $2W_S^2>0$ preserves the arg-max over classes:
+$2W_S^2\hat z_c(S)=2W_S\sum_{i\in S}w_iz_{ic}-\sum_{i\in S}w_i(W_S-w_i)g_{ic}$.
+With $z$ and $g$ quantized to integers (scale $10^3$) and integer weights, the contract evaluates this exactly in 256-bit arithmetic.
+Ties are broken toward the smaller class index both on-chain and off-chain.
+
+\paragraph{Budget balance of every realization.}
+For any permutation, the residual marginals telescope: $\sum_k[r(P_k)-r(P_{k-1})]=r(\N)-r(\emptyset)$.
+Hence every per-permutation estimate $U_\pi=\phi(s)+M_\pi$ sums to $s(\N)-s(\emptyset)+r(\N)-r(\emptyset)=v(\N)-v(\emptyset)$, where $\phi(s)$ is first re-centered to sum to $s(\N)-s(\emptyset)$ (this removes the Monte Carlo error of the sum when $n>12$).
+The same holds for $U^{\mathrm{OA}}_\pi$, for any convex combination of the two, and for the targets $t_{\mathrm{calm}},t_{\mathrm{oa}}$.
+The returned $t+c(\hat\phi^{\mathrm U}-t)$ is an affine combination with weights $1-c$ and $c$, so it sums to the gain for every $c$ and $\alpha$.
+
+\input{alg_calm.tex}

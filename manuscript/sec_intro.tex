@@ -1,40 +1,21 @@
 \section{Introduction}\label{sec:intro}
 
-Federated learning (FL) trains a shared model on data that stays with its owners~\cite{mcmahan2017,kairouz2021}.
-Owners join only if they expect a fair reward, so FL deployments need a contribution valuation rule and a payment channel that all parties trust~\cite{zhan2022survey,yu2020fair}.
-Blockchains provide such a channel.
-A smart contract can record each round, credit each client, and expose the payment history to auditors~\cite{kim2020blockchained,weng2021deepchain,ma2024ins}.
-Recent BlockSys papers follow this design with reputation-based and audit-based contracts~\cite{cai2023incentive,cai2023audit,li2026veryfl}.
+Federated learning (FL) trains a shared model on data that stays with its owners~\cite{mcmahan2017}.
+Owners join only if they expect a fair reward; a smart contract can record each round and credit each client~\cite{kim2020blockchained,ma2024ins,cai2023incentive,cai2023audit,li2026veryfl}, and the per-round Shapley value (SV) is the standard valuation rule~\cite{song2019,wang2020principled,liu2022gtg}, whose efficiency axiom lets the contract pay out exactly the round's utility gain.
 
-The Shapley value (SV)~\cite{shapley1953} is the standard valuation rule for this setting~\cite{song2019,wang2020principled}.
-It is the only rule that satisfies efficiency, symmetry, null player, and additivity.
-Efficiency matters most for on-chain settlement.
-It states that the client values sum exactly to the utility gain of the round, so the contract can pay out the round's pool without a deficit or a surplus.
-The cost is the problem.
-The exact per-round SV of $n$ clients needs $2^n$ utility evaluations, and each evaluation aggregates a sub-model and runs it on a validation set~\cite{song2019,liu2022gtg}.
-Permutation sampling is unbiased and keeps efficiency, but its error is large at small budgets~\cite{castro2009,maleki2013}.
-Truncation-based estimators such as TMC-Shapley~\cite{ghorbani2019} and GTG-Shapley~\cite{liu2022gtg} save evaluations, but they are biased, and their per-round values no longer sum to the round's gain.
+Settling SVs on-chain needs values that sum to the round's gain in every round, are accurate at a few coalition evaluations per client (every error moves money between clients), and are auditable, so that a semi-trusted server cannot shift value unnoticed.
+With ten clients, the $2^{10}$ coalitions are still affordable; with 50 or more clients, exact values are out of reach, and this is the regime we target.
+Permutation sampling~\cite{castro2009} is unbiased and balanced, but at small budgets its error exceeds the values themselves (relative error \res{ho10_mc_acc_5n} at $5n$ evaluations in our held-out test), and truncated, Owen, stratified and regression-based estimators~\cite{ghorbani2019,liu2022gtg,okhrati2021owen,fedowen2025,kolpaczki2024svarm,witter2025} are not balanced.
+The strongest simple solution averages the uploaded models' validation outputs instead of their parameters (output averaging, OA) and adds the missing gain uniformly; it costs no extra evaluations and beats all sampling baselines of our pre-specified comparison at up to $5n$ evaluations, but it is biased.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_overview.pdf}
-\caption{Overview. (a) The exact per-round Shapley value needs all $2^n$ coalition models. (b) \cvs{} computes the value of a surrogate game from the cached outputs of the $n$ local models and samples only the residual; its values sum exactly to the round's gain, which the contract checks. (c) Relative error of the cumulative client values at $B=\res{budget_main}$ evaluations per round, averaged over 40 federations with ten clients (accuracy utility).}\label{fig:overview}
-\end{figure}
 
-We observe that an FL server already holds a cheap and accurate approximation of every coalition's utility.
-The server receives the $n$ local models of each round and can cache their outputs on its validation set.
-The prediction of any coalition can then be approximated by averaging the cached outputs of its members, instead of averaging their parameters and running a new forward pass.
-We call this the output-averaging surrogate game.
-It equals the true game for models whose outputs are affine in the parameters.
-For smooth neural networks, it differs from the true game only through second-order terms in the update size.
-
-Building on this observation, we propose \cvs{}, a control-variate estimator of the per-round SV (\cref{fig:overview}).
-\cvs{} computes the SV of the surrogate game from cached outputs and samples only the residual game (true minus surrogate).
-The estimate is unbiased, and it satisfies efficiency exactly in every realization, which a light settlement contract checks on chain.
-Our contributions are as follows.
+A coalition model averages parameters, and a nonlinear network turns this average into a curvature term that OA drops.
+A coalition evaluation returns the full $m\times K$ logit matrix on the validation set, not one number, so a handful of evaluations suffices to fit a curvature model with one vector per client.
+The structure that classic estimators assume does not fit these games: from the same $2n+2$ evaluations, the estimator $\frac12[(v(\{i\})-v(\emptyset))+(v(\N)-v(\N\setminus\{i\}))]$, exact for every game with only pairwise interactions, is far worse than OA, because one local model already reaches most of the gain, so its singleton contrast dominates (\cref{sec:posthoc}).
+CALM (\underline{c}urvature-\underline{a}ware \underline{l}ogit \underline{m}odel) fits the curvature surrogate from the $n$ leave-one-out coalitions and computes its SV by prefix sums. For $n\le12$, it samples the residual game with the remaining budget and combines the parts by budget-balanced James--Stein shrinkage; for larger $n$, where a few evaluations per client buy too few residual permutations, it settles the surrogate alone.
+Our contributions:
 \begin{itemize}
-\item We propose \cvs{}, a pluggable control-variate estimator for the per-round federated SV. Its surrogate needs only the $n+1$ forward passes that the server spends anyway on the empty and singleton coalitions (\cref{sec:method}).
-\item We prove that \cvs{} is unbiased and exactly budget-balanced, and exact for output-affine models. For smooth losses, its Hoeffding error bound scales with the squared update norm, whereas plain permutation sampling scales with the update norm itself (\cref{sec:theory}).
-\item We design a settlement contract that checks budget balance on chain and derives the sampling seed after the updates are committed. Settling real \cvs{} estimates on a local Ethereum virtual machine costs \res{gas_settle_warm_10} gas per round for 10 clients and \res{gas_settle_warm_100} gas for 100 clients after the first round (\cref{sec:chain}).
-\item On 40 federations with exact ground truth, \cvs{} lowers the relative error of cumulative client values from \res{agg_acc_b80_bestbase} (best baseline) to \res{agg_acc_b80_cv} at \res{budget_main} of 1024 evaluations per round, with the lowest error in all eight settings. With 50 and 100 clients, it lowers the error of the best sampling baseline by \res{scal_50_b500_red}\% and \res{scal_100_b1000_red}\% at $10n$ evaluations. We also identify when the surrogate alone is the better choice (\cref{sec:exp,sec:limits}).
+\item \textbf{Estimator.} A per-client curvature surrogate (\cref{eq:calm}), fitted by one $n\times n$ least-squares system from leave-one-out logits, refined for small $n$ by residual sampling with a shrinkage rule that is budget-balanced in every realization (\cref{sec:method}).
+\item \textbf{Auditable settlement.} A commit-and-challenge contract in which every step from the committed model outputs to the payouts (sampling, curvature fit, surrogate predictions, sufficient statistics and the final aggregation) can be disputed in one transaction (at most \res{dsp_maxmil_100}\,M gas with 100 clients), leaving only the model outputs to an auditor; with a beacon seed, a round costs \res{gas_round_beacon_mil_100}\,M gas (\cref{sec:chain}).
+\item \textbf{Held-out evidence.} In a pre-specified single test on 48 new federations at $5n$ evaluations per round, CALM lowers the per-round error of renormalized OA, the strongest baseline, from \res{hoA_base_acc_5n} to \res{hoA_calm_acc_5n} (10 clients), from \res{hoB_base_acc_5n} to \res{hoB_calm_acc_5n} (ResNet-18), and from \res{hoC_base_acc_5n} to \res{hoC_calm_acc_5n} (50--100 clients), where the surrogate alone reaches \res{tab_C_pr_acc_calmfitonly_5n} with $2n+2$ evaluations. Post hoc, under the accuracy utility, it beats utility-learning surrogates, the same curvature model fitted to all evaluated coalitions, and recent stratified and leverage-score estimators, with a significant margin over the best of them except in the ResNet-18 group (six federations), and it lowers the value paid to the wrong clients (\cref{sec:posthoc}).
 \end{itemize}

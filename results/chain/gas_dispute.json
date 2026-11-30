@@ -1,0 +1,118 @@
+{
+ "solc": "0.8.24 (via-ir, runs=200)",
+ "runtime_bytes": 21444,
+ "N_val": 1000,
+ "runs": [
+  {
+   "n": 10,
+   "mode": "exact",
+   "B": 50,
+   "source": "lgK_fmnist_mixed_s100_E1_61d20f189f3b.npz round idx 2",
+   "post_estimate": 129445,
+   "mirror_equals_onchain": true,
+   "onchain_budgetT": 4,
+   "T": 4,
+   "T_cv2": 4,
+   "L": 2050,
+   "depth": 12,
+   "max_abs_diff_vs_float_calm": 1.4287419167777074e-05,
+   "rel_diff_vs_float_calm": 0.0011987619413107485,
+   "max_abs_diff_posted_vs_float": 1.458833095005583e-05,
+   "int_float_agreement_oa_sets": 0.9999775171065494,
+   "fit_honest_coords_checked": 1000,
+   "fit_honest_violations": 0,
+   "honest_reverts": {
+    "aggregate": true,
+    "node_root": true,
+    "node_leafparent_sets": true,
+    "node_leafparent_res": true,
+    "shape_set": true,
+    "shape_res": true,
+    "shape_empty": true,
+    "pop_set_calm": true,
+    "pop_set_oa": true,
+    "budget": true,
+    "pop_res_calm": true,
+    "pop_res_oa": true,
+    "fit": true
+   },
+   "finalize": 266147,
+   "tampered_leaf_passes_aggregate_and_node": true,
+   "tampered_leaf_value_shift": 3.2e-05,
+   "fit_tolerance_note": "g quantised to 1/1000; |g| max 6442 units",
+   "fraud_gas": {
+    "aggregate": 193873,
+    "leaf_pop": 200745,
+    "node_root": 69480,
+    "budget": 136384,
+    "leaf_shape": 66372,
+    "fit": 165318
+   },
+   "voided_round_cannot_finalize": true,
+   "oa_bitmap_bytes": 127875,
+   "stats_bytes": 1425256
+  },
+  {
+   "n": 50,
+   "mode": "sampled",
+   "B": 250,
+   "Ts": 2000,
+   "source": "synthetic bit maps and utilities (gas only)",
+   "post_estimate": 154658,
+   "mirror_equals_onchain": true,
+   "T": 3,
+   "L": 2003,
+   "depth": 11,
+   "trace_leaves": 201303,
+   "trace_depth": 18,
+   "honest_reverts": {
+    "aggregate": true,
+    "node_root": true,
+    "pop_pair": true,
+    "budget": true
+   },
+   "finalize": 1197227,
+   "fraud_gas": {
+    "aggregate": 848273,
+    "leaf_pop_pair": 174388,
+    "node_root": 215940,
+    "node_leafparent": 472037,
+    "budget": 515843,
+    "fit": 1703392
+   },
+   "stats_bytes": 7317288,
+   "bitmap_bytes_total": 25037500
+  },
+  {
+   "n": 100,
+   "mode": "sampled",
+   "B": 500,
+   "Ts": 2000,
+   "source": "synthetic bit maps and utilities (gas only)",
+   "post_estimate": 189593,
+   "mirror_equals_onchain": true,
+   "T": 3,
+   "L": 2003,
+   "depth": 11,
+   "trace_leaves": 401603,
+   "trace_depth": 19,
+   "honest_reverts": {
+    "aggregate": true,
+    "node_root": true,
+    "pop_pair": true,
+    "budget": true
+   },
+   "finalize": 2364692,
+   "fraud_gas": {
+    "aggregate": 1646386,
+    "leaf_pop_pair": 180619,
+    "node_root": 411360,
+    "node_leafparent": 877689,
+    "budget": 1065009,
+    "fit": 6353717
+   },
+   "stats_bytes": 14538288,
+   "bitmap_bytes_total": 50075000
+  }
+ ]
+}

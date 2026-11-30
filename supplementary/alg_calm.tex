@@ -1,0 +1,24 @@
+\begin{algorithm}[h]
+\caption{CALM for one round}\label{alg:s-calm}
+\small
+\begin{algorithmic}[1]
+\Require $\theta^t$; updates $\{\Delta_i,w_i\}$; validation set $D$; budget $B$; seed $\sigma$; fitting coalitions $\mathcal{F}$
+\State Evaluate $v(\emptyset)$, $v(\N)$ and the singleton logits $z_i$ (these are $v(\{i\})$) \Comment{$n+2$ evaluations}
+\State Evaluate the logits $z(S)$ of every $S\in\mathcal{F}$; solve \cref{eq:s-fit} for $g$ \Comment{$|\mathcal{F}|$ evaluations}
+\State $\phi(s)\gets$ exact ($n\le12$) or $T_s$ antithetic permutation pairs on \cref{eq:s-prefix} \Comment{no model evaluation}
+\State $\phi(s^{\mathrm{OA}})\gets$ the same with $g=0$
+\State $t_{\mathrm{calm}}\gets\phi(s)+\bar r\mathbf{1}$, \quad $t_{\mathrm{oa}}\gets\phi(s^{\mathrm{OA}})+\bar r^{\mathrm{OA}}\mathbf{1}$ \Comment{both sum to the gain}
+\State seed a PRNG with $\sigma$; $\mathcal{M},\mathcal{M}^{\mathrm{OA}}\gets\emptyset$
+\While{the next permutation's new evaluations fit in $B$}
+  \State draw $\pi$; for $k=1..n$: $S\gets\{\pi_1..\pi_k\}$, record $v(S)-s(S)$ and $v(S)-s^{\mathrm{OA}}(S)$ \Comment{$v(S)$ cached}
+  \State append the residual marginal vectors of $\pi$ to $\mathcal{M}$ and $\mathcal{M}^{\mathrm{OA}}$
+\EndWhile
+\If{$|\mathcal{M}|=0$} \Return $t_{\mathrm{calm}}$ \EndIf
+\State $U_\pi\gets t_{\mathrm{calm}}-\bar r\mathbf 1+M_\pi$, \ $U^{\mathrm{OA}}_\pi\gets t_{\mathrm{oa}}-\bar r^{\mathrm{OA}}\mathbf 1+M^{\mathrm{OA}}_\pi$ \Comment{per-permutation unbiased estimates}
+\State $\beta\gets$ variance-minimizing weight in $[0,1]$ of $\beta U+(1-\beta)U^{\mathrm{OA}}$ (if $|\mathcal{M}|\ge2$, else $\beta=1$)
+\State $\hat\phi^{\mathrm U}\gets$ mean over $\pi$ of $\beta U_\pi+(1-\beta)U^{\mathrm{OA}}_\pi$
+\State $\alpha\gets\mathrm{clip}_{[0,1]}\langle\hat\phi^{\mathrm U}-t_{\mathrm{oa}},d\rangle/\|d\|^2$ with $d=t_{\mathrm{calm}}-t_{\mathrm{oa}}$; \ $t\gets t_{\mathrm{oa}}+\alpha d$
+\State $c\gets\big[1-\widehat{\mathrm{tr}}\,\mathrm{Cov}(\hat\phi^{\mathrm U})/\|\hat\phi^{\mathrm U}-t\|^2\big]_+$ ($c=0$ if $|\mathcal{M}|<2$)
+\State \Return $\hat\phi=t+c(\hat\phi^{\mathrm U}-t)$
+\end{algorithmic}
+\end{algorithm}

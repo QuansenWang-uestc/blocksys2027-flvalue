@@ -1,4 +1,4 @@
-\documentclass[runningheads]{llncs}
+\documentclass[runningheads,a4paper]{llncs}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -10,20 +10,19 @@
 \usepackage{algorithm}
 \usepackage[noend]{algpseudocode}
 \renewcommand{\thealgorithm}{S\arabic{algorithm}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
 \newcommand{\res}[1]{\ifcsname res@#1\endcsname\csname res@#1\endcsname\else\textcolor{red}{\textsf{TBD}}\fi}
 \newcommand{\defres}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
 \input{numbers.tex}
-\newcommand{\cvs}{CV-Shapley}
 \newcommand{\N}{\mathcal{N}}
 \newcommand{\E}{\mathbb{E}}
 \begin{document}
-\title{Supplementary Material for ``Unbiased and Budget-Balanced Shapley Valuation of Federated Clients for On-Chain Reward Settlement''}
+\title{Supplementary Material for ``Curvature-Aware Shapley Valuation of Federated Clients with Auditable On-Chain Settlement''}
 \titlerunning{Supplementary Material}
 \input{authors.tex}
 \maketitle
-
-\noindent Reproducibility materials: \url{https://github.com/QuansenWang-uestc/blocksys2027-flvalue}.
-
 \input{supp_body.tex}
 
 \bibliographystyle{splncs04}

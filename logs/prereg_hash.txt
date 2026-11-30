@@ -2,3 +2,22 @@
 # Note: the round-1 run (2026-11-19) did not record a hash. This line was recorded on 2026-11-24 10:56 (round 2).
 # The file's mtime is 2026-11-19 15:38:06 +0800, before the first DEV run (rec_dev logs start 15:41:35) and it has not been modified since.
 f9d7bef52c5018076e9fb0d4b66f9ae663d01f5fc1bdf4e1aa5c234612dc2a45  experiments/preregistration.md  recorded 2026-11-24T10:56+0800 (file mtime 2026-11-19T15:38:06+0800)
+# R3 pre-specification + frozen code, recorded 2026-11-29T15:39:50+0800 before any held-out estimator run
+b51b64fc92d2311e028534a23b7e9ace1acd2da3426beb95dd272869dd6a7fdb  experiments/prespec_r3.md
+dee9bd4396230b59a80aa63381a8662355986d2956ac0d0c9d20cba258699eb1  code/flv/cv2.py
+01651a461e007cd79cff67cac85ed6e346fa511862f2796ee0cd94b1f4a680fd  code/flv/estimators.py
+ba269028ff904cd8058e1f8be5961c1e718f1b38a6a58e8e170fbfec3ee05199  code/flv/games.py
+6a729527625573a4233e6f608d338b2382214059e0ff2bf7d4ac6c7e38f341ec  code/flv/fl.py
+44bf233a404ae91181ffb85cf3d35ebc86158815e8381c7b14f5c7e06721c059  code/flv/data.py
+9fcaf38c19ba8b2cf311019c84ad75c427d07167987e1d9b6d6ad5645065bbb4  code/flv/models.py
+e111421b80d0920414b33ac582d37c880e54f885c225c2f6e8ac071f8832568f  code/configs.py
+247575df67eb4d33ce1a25476cada09fd13358700b2040c493b3a0245aa316c7  code/r3/bench10.py
+2cb5c35872d59e936b2cc09e6f391703d26ec2b5f4b3b3e2375f4e30e07308b1  code/r3/bench_live.py
+ca86d70c67e42817b4e602849cdf8cfa201b6965a4068d9fe8e4b16426a110f6  code/r3/rec_logits_gpu.py
+a573b5348ec3ebec09b2c02ba30e36c742ed4fed70ea0f6fdc1801fa68daf0ee  code/r3/an_confirm.py
+abc2a330a0fa7bbddaad6caab80c68c8030d72473bef4c4042448ea91d43a964  code/r3/remote/heldout_A_rec.sh
+b9809bb72a34a4529be935236c7f347bd02ab21377e4fd54df0f1c450a96cfbe  code/r3/remote/heldout_A_bench.sh
+bcf172df5b2e0e6f43371031bac9cd93eae924acbb259a389a62c97ac3363718  code/r3/remote/heldout_B_rec.sh
+62d94900487b045228c5a8bf03af7277b6374fa8c22c26f9d0799bf7dedfe560  code/r3/remote/heldout_C.sh
+3f65cd79069d9d25048d58171cd729db01dd4aa7e7f597ce7fdd65efffe81013  data/svhn_hf/train.parquet
+d192ecc88ace148c87b907b11c7372647d09f3552ecf937021d8336be2efdbde  data/svhn_hf/test.parquet

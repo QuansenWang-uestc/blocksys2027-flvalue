@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\caption{Post-hoc comparisons on the held-out federations (accuracy utility). Top: mean per-round relative error with the $2n+2$ coalitions of CALM's fit, then at $B=5n$ (all budgets: Table S6). SL: the estimator of \cref{sec:intro}; UF: \cref{eq:calm} applied to scalar utilities, at $5n$ in CALM's residual pipeline. Fit all: \cref{eq:fit} on all coalitions CALM evaluates, no residual sampling ($n=10$ only). Bottom: settlement metrics at $5n$, CALM (renormalized OA), defined in \cref{sec:posthoc}.}\label{tab:posthoc}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & A: $n{=}10$ & B: ResNet-18 & C: $n{=}50,100$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Same $2n+2$ evaluations (utility learning on CALM's coalitions)}}\\
+\quad\textbf{CALM fit only} & \textbf{\res{phA_calmfitonly_acc_0n}} & \textbf{\res{phB_calmfitonly_acc_0n}} & \textbf{\res{phC_calmfitonly_acc_0n}} \\
+\quad SL (2-additive fit; = KernelSHAP) & \res{phA_sl_acc_0n} & \res{phB_sl_acc_0n} & \res{phC_sl_acc_0n} \\
+\quad UF (curvature form on utilities) & \res{phA_sccurv_acc_0n} & \res{phB_sccurv_acc_0n} & \res{phC_sccurv_acc_0n} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Budget $5n$}}\\
+\quad\textbf{CALM} & \textbf{\res{phA_calm_acc_5n}} & \textbf{\res{phB_calm_acc_5n}} & \textbf{\res{phC_calm_acc_5n}} \\
+\quad Fit all (same information as CALM) & \res{lsA_acc_5n} & \res{lsB_acc_5n} & -- \\
+\quad UF & \res{phA_sccurvcalm_acc_5n} & \res{phB_sccurvcalm_acc_5n} & \res{phC_sccurvcalm_acc_5n} \\
+\quad Strat.\ SVARM~\cite{kolpaczki2024svarm} & \res{phA_ssvarm_acc_5n} & \res{phB_ssvarm_acc_5n} & \res{phC_ssvarm_acc_5n} \\
+\quad Leverage SHAP~\cite{musco2025leverage} & \res{phA_levshap_acc_5n} & \res{phB_levshap_acc_5n} & \res{phC_levshap_acc_5n} \\
+\quad IPSS~\cite{wei2025icde} & \res{phA_ipss_acc_5n} & \res{phB_ipss_acc_5n} & \res{phC_ipss_acc_5n} \\
+\quad CALM / best other (95\% CI) & \res{boA_ratio_acc_5n} \res{boA_ci_acc_5n} & \res{boB_ratio_acc_5n} \res{boB_ci_acc_5n} & \res{boC_ratio_acc_5n} \res{boC_ci_acc_5n} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Settlement metrics at $5n$: CALM (renormalized OA)}}\\
+\quad Pooled relative error & \res{mtA_pool_calm_acc} (\res{mtA_pool_oa_acc}) & \res{mtB_pool_calm_acc} (\res{mtB_pool_oa_acc}) & \res{mtC_pool_calm_acc} (\res{mtC_pool_oa_acc}) \\
+\quad Median per-round error & \res{mtA_med_calm_acc} (\res{mtA_med_oa_acc}) & \res{mtB_med_calm_acc} (\res{mtB_med_oa_acc}) & \res{mtC_med_calm_acc} (\res{mtC_med_oa_acc}) \\
+\quad Value paid to wrong clients & \res{mtA_moved_calm_acc} (\res{mtA_moved_oa_acc}) & \res{mtB_moved_calm_acc} (\res{mtB_moved_oa_acc}) & \res{mtC_moved_calm_acc} (\res{mtC_moved_oa_acc}) \\
+\quad Spearman $\rho$ & \res{mtA_rho_calm_acc} (\res{mtA_rho_oa_acc}) & \res{mtB_rho_calm_acc} (\res{mtB_rho_oa_acc}) & \res{mtC_rho_calm_acc} (\res{mtC_rho_oa_acc}) \\
+\quad Worst client, cumulative (\%) & \res{btA_worst_calm} (\res{btA_worst_oa}) & \res{btB_worst_calm} (\res{btB_worst_oa}) & \res{btC_worst_calm} (\res{btC_worst_oa}) \\
+\bottomrule
+\end{tabular}
+\end{table}

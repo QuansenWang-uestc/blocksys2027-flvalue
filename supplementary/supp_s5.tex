@@ -1,0 +1,26 @@
+\section{Post-hoc Comparisons}\label{sec:s5}
+
+All results in this section were computed after the pre-specified confirmation and are post hoc.
+For groups A and B they use the held-out tables (exact SVs) with the same budgets, ten repetitions per round and the same seed convention as the confirmation; for group C they use the same live federations, references, seeds and five repetitions at $B=5n$ only, on the GPU server, where the SV of the scalar utility form comes from 2000 antithetic permutations, as CALM's $\phi(s)$ does. We report the accuracy utility, which the contract settles. The reruns reproduce the confirmatory CALM estimates to within \res{ph_calm_maxdiff} (A, B) and exactly (C) (code: \texttt{code/r4/}).
+
+\paragraph{Estimators.}
+\emph{SL} returns $\frac12[(v(\{i\})-v(\emptyset))+(v(\N)-v(\N\setminus\{i\}))]$, renormalized additively. It is the SV of the 2-additive game with pairwise weights $b_{il}=c_i+c_l$ fitted to $\emptyset$, $\N$, the singletons and the leave-one-out coalitions, and hence exact for every 2-additive game; KernelSHAP restricted to these coalitions has equal weights on sizes $1$ and $n-1$ and returns the same values.
+\emph{Leave-one-out} renormalizes $v(\N)-v(\N\setminus\{i\})$; \emph{utility averaging} renormalizes the SV of $\sum_{i\in S}a_iv(\{i\})$; the \emph{utility form} applies Eq.~(5) of the main text to scalar utilities, $s(S)=\sum_{i\in S}a_i\tilde v_i-\frac12\sum_{i\in S}a_i(1-a_i)\gamma_i$, with $\gamma$ fitted by the same least squares on the leave-one-out coalitions and $\N$.
+``+ residual + JS'' samples the residual of the scalar surrogate by permutations and shrinks toward its renormalized SV with the positive-part rule; ``in CALM's pipeline'' additionally combines with the OA residual and chooses the target on the segment to renormalized OA, exactly as CALM does.
+\emph{Stratified SVARM}~\cite{kolpaczki2024svarm} computes the strata of sizes $0,1,n-1,n$ exactly from the same $2n+2$ coalitions, draws sizes $2,\dots,n-2$ from the distribution of the paper and a uniform coalition of that size, and updates one stratum of every client per draw; strata that receive no sample are interpolated across sizes, because the paper's warm-up needs more evaluations than these budgets allow.
+\emph{Leverage SHAP}~\cite{musco2025leverage} draws sizes uniformly (the leverage scores of the KernelSHAP regression are equal across sizes) and a uniform coalition with its complement, and solves the importance-weighted, efficiency-constrained least squares.
+\emph{IPSS}~\cite{wei2025icde} evaluates all coalitions up to the largest size $k^*$ that fits the budget, samples coalitions of size $k^*+1$ with equal client frequencies, and averages the marginal contributions stratum by stratum (Algorithm~3 of the paper; we average the sampled stratum instead of summing it). It is renormalized.
+\emph{CV-$\beta$, ridge} replaces the fitted coefficient by $(\widehat{\mathrm{cov}}_i+\lambda)/(\widehat{\mathrm{var}}_i+\lambda)$ with $\lambda$ the mean variance over clients, clipped to $[0,2]$.
+
+\paragraph{CV-$\beta$ on development data.}
+On the development tables ($n=10$), the pre-specified CV-$\beta$ obtains \res{cvb_T_3n} permutations on average at $3n$ and \res{cvb_T_5n} at $5n$; with so few, per-client coefficients explode, and its mean per-round error is \res{cvb_orig_mean_3n} at $3n$ (maximum \res{cvb_orig_max_3n}) and \res{cvb_orig_mean_5n} at $5n$. The ridge coefficient gives \res{cvb_reg_mean_3n} and \res{cvb_reg_mean_5n}.
+The implementation follows the formula; the instability is a small-sample property, not a coding error.
+
+\paragraph{Predictive check.}
+For every valued round, $g$ is fitted on $\N$ and the leave-one-out coalitions, and all coalitions of sizes $2$ to $n-2$ are predicted.
+The oracles fit, by least squares on all $2^n-1$ coalitions, (i) the per-client structure of Eq.~(5) of the main text and (ii) the unrestricted second-order model $\hat z(S)=\sum_ia_iz_i-\frac12\sum_ia_iH_{ii}+\frac12\sum_{i,l}a_ia_lH_{il}$ with free symmetric $H$ per coordinate.
+On the development tables, the deployable fit removes \res{pred_dev_R2calmpooled}\% of OA's squared logit error, oracle (i) \res{pred_dev_R2calmoracpooled}\% and oracle (ii) \res{pred_dev_R2full2oracpooled}\%; the scalar 2-additive game behind SL predicts the accuracy of unseen coalitions with a mean absolute error of \res{pred_dev_absaccsc2addpooled}, against \res{pred_dev_absacccalmpooled} for CALM and \res{pred_dev_absaccoapooled} for OA.
+
+\paragraph{Fit all (post hoc).} \texttt{code/r5/bench\_lsall.py} fits Eq.~(5) of the main text by the same least squares to every coalition that CALM evaluates at budget $B$ (the leave-one-out coalitions and all prefixes of CALM's residual permutations, drawn from CALM's random stream) and returns the renormalized surrogate SV without residual sampling. Development tables first, then all 36 held-out $n=10$ federations, 10 repetitions; at $3n$/$5n$/$10n$/$20n$, its per-round accuracy error is \res{lsA_acc_3n}/\res{lsA_acc_5n}/\res{lsA_acc_10n}/\res{lsA_acc_20n} in group A and \res{lsB_acc_3n}/\res{lsB_acc_5n}/\res{lsB_acc_10n}/\res{lsB_acc_20n} in group B, above CALM's at every budget.
+
+\input{tab_s5.tex}

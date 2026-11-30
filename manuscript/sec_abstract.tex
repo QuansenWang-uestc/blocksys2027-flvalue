@@ -1,11 +1,8 @@
 \begin{abstract}
-Blockchain-based federated learning can pay clients by their per-round Shapley values, but exact values need $2^n$ sub-model evaluations per round, and fast truncated estimators break the budget balance that a settlement contract needs.
-We propose \cvs{}, a control-variate estimator that takes its control variate from the federated protocol itself.
-The server averages the validation outputs of the uploaded local models to approximate every coalition's utility, computes the Shapley value of this surrogate game without further model evaluations, and samples only the residual game.
-\cvs{} is unbiased, splits each round's gain exactly in every realization, and is exact for output-affine models.
-On 40 federations with exact ground truth for ten clients, it lowers the relative error of cumulative client values from \res{agg_acc_b80_bestbase} (best baseline) to \res{agg_acc_b80_cv} at \res{budget_main} of 1024 evaluations per round.
-With 50 and 100 clients, it lowers the error of the best sampling baseline by \res{scal_50_b500_red}\% and \res{scal_100_b1000_red}\% at $10n$ evaluations.
-The biased surrogate alone is more accurate below a break-even budget, which grows with $n$ and exceeds $20n$ for 100 clients under the accuracy utility.
-A settlement contract that checks budget balance costs \res{gas_settle_warm_100} gas per round after the first for 100 clients on a local Ethereum virtual machine.
-\keywords{Federated learning \and Shapley value \and Incentive mechanism \and Smart contract \and Control variates}
+Blockchain-based federated learning can pay clients by their per-round Shapley values, but a settlement contract needs values that split each round's gain exactly, are accurate at a few model evaluations per client, and can be audited.
+We propose CALM, a curvature-aware logit model that uses the full logit matrix each coalition evaluation returns: it fits one curvature vector per client from the leave-one-out coalitions and values the resulting surrogate game by prefix sums without further model evaluations; with few clients, it spends the remaining budget on residual sampling with budget-balanced James--Stein shrinkage.
+Our contract, CalmLedger, makes every step from the committed model outputs to the payouts, including the final aggregation, disputable in one transaction, so that only the model outputs themselves need an auditor.
+In a pre-specified test on 48 new federations, CALM lowers the per-round error of renormalized output averaging, the strongest of eleven baselines, by \res{hoA_red_acc_5n}\% (10 clients), \res{hoB_red_acc_5n}\% (ResNet-18) and \res{hoC_red_acc_5n}\% (50--100 clients) at five evaluations per client; with 50--100 clients, the surrogate alone, at $2n+2$ evaluations, lowers it by \res{phC_red_fvoa_acc}\%.
+Post hoc, CALM is also more accurate than utility-learning, stratified and leverage-score estimators (significantly with small models and with 50--100 clients), and it pays less value to the wrong clients.
+\keywords{Federated learning \and Shapley value \and Incentive mechanism \and Smart contract \and Blockchain}
 \end{abstract}

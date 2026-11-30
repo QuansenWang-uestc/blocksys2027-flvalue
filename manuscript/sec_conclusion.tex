@@ -1,36 +1,22 @@
-\section{Discussion and Limitations}\label{sec:limits}
+\section{Discussion and Limitations}\label{sec:disc}
 
-\paragraph{When to use \cvs{}.}
-Against the surrogate alone, \cvs{} pays off once the budget covers enough residual permutations, and this break-even budget grows with $n$, from $B=40$ for ten clients to above $20n$ for 100 clients under accuracy (\cref{sec:main,sec:why}).
-Large federations valued by accuracy thus need more than $20n$ evaluations per round, or a smooth utility such as cross-entropy, under which \cvs{} wins from $B=\res{scal_100_cv_beats_oa_from_loss}$ with 100 clients.
-Below this point, the surrogate alone is more accurate, and it costs only the $n+1$ forward passes that \cvs{} spends first.
-OA is biased, however, and its values sum to the surrogate gain, not the true gain, so it needs renormalization before settlement.
+\paragraph{Deployment.}
+With ten clients, full CALM at $5n$ is a good default; with 50--100 clients, fit only needs just $2n+2$ evaluations and stays within \res{abl_C_absdiff_max} of full CALM up to $20n$, and beacon seeds keep a round below one million gas.
 
-\paragraph{Scope and trust model.}
-\cvs{} targets the per-round reconstruction game of MR and GTG-Shapley, not the retraining-based SV.
-\Cref{prop:bound} needs a Lipschitz utility and small updates, our models are small, and for $n\ge50$ we value five rounds per run against a Monte Carlo reference.
-The contract does not check the utilities, which depend on the server's private validation set, but an auditor with this set can recompute every value from the committed updates and the public seed.
-% TRIM-CANDIDATE T5 (only if the paper overflows after the author details are filled in: delete the next line)
-Trusted hardware or succinct proofs of the evaluations could remove this assumption, and a verifiable random function would stop a block producer from biasing the seed.
+\paragraph{Privacy of published outputs.}
+The rows expose every client model's validation logits, which can leak membership and labels of validation examples. Only the roots must be on-chain: the data can be served to registered challengers during the window, and a fraud proof reveals a single row; zero-knowledge proofs of the integer arithmetic would remove the disclosure.
 
-\paragraph{Fidelity is not incentive robustness.}
-% TRIM-CANDIDATE T2 (only if the paper overflows after the author details are filled in: delete the next line)
-A good estimator reproduces the SV of the chosen game, including its flaws.
-The exact cumulative value of the noise free-rider is positive in \res{freerider_pos_acc} of the 20 mixed federations under the accuracy utility.
-The exact SV flags the noisy and free-riding clients with an AUROC of only \res{auroc_exact_acc} (accuracy) and \res{auroc_exact_loss} (cross-entropy), and \cvs{} matches it (\res{auroc_acc_b80_cv} and \res{auroc_loss_b80_cv}).
-Reward rules therefore need update-quality filters or stakes on top of an accurate SV estimate~\cite{lin2019freerider,fraboni2021freerider}.
+\paragraph{Scope.}
+We evaluated up to 100 clients with full participation and models up to ResNet-18; the published data grow linearly with $m$.
 
 \section{Conclusion}\label{sec:conclusion}
-
-We presented \cvs{}, a control-variate estimator of the per-round federated Shapley value for on-chain reward settlement.
-Its control variate is the output-averaging surrogate game, and the estimator is unbiased and exactly budget-balanced.
-With exact ground truth on 40 federations, it lowers the relative error of cumulative client values from \res{agg_acc_b80_bestbase} (best baseline) to \res{agg_acc_b80_cv} at \res{budget_main} evaluations per round.
-With 100 clients, it lowers the error of the best sampling baseline by \res{scal_100_b1000_red}\% at $10n$ evaluations, and the break-even budget against the surrogate alone grows with $n$.
-A settlement contract that checks budget balance costs \res{gas_settle_warm_100} gas per round for 100 clients after the first round.
-% TRIM-CANDIDATE T1 (only if the paper overflows after the author details are filled in: delete the next line)
-Future work can add verifiable evaluation of the utilities and test larger models with longer local training.
+CALM lets an FL server estimate per-round Shapley values far more accurately than existing estimators, balanced in every round, and settle them through a contract that can dispute every step from the committed model outputs to the payouts.
+The key is to model how parameter averaging bends a coalition model's outputs, from evaluations that each round already has.
+On a pre-specified held-out test with new federations, a never-used dataset, and ResNet-18, CALM lowered the per-round error of the strongest baseline by \res{ho_red_min}--\res{ho_red_max}\% at five evaluations per client.
 
 \begin{credits}
+% \subsubsection{\ackname} Funding: insert grant details here (uncomment this line).
+
 \subsubsection{\discintname}
 The authors have no competing interests to declare that are relevant to the content of this article.
 

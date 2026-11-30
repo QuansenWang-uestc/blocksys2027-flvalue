@@ -1,72 +1,78 @@
-# CV-Shapley: release archive (code, protocol, result summaries)
+# CALM: release archive (code, protocol, result files)
 
-Companion archive of the paper "Unbiased and Budget-Balanced Shapley Valuation of Federated Clients for
-On-Chain Reward Settlement" (BlockSys 2027 submission). It contains the supplementary material (PDF), all code,
-the experiment protocol, and the result files that the reported numbers are computed from.
+Companion archive of the paper "Curvature-Aware Shapley Valuation of Federated Clients with Auditable On-Chain
+Settlement" (BlockSys 2027 submission). It contains the supplementary LaTeX source, all code, the pre-specified
+protocol of the held-out test with its hash, and the result files that every reported number is computed from.
 
 ## Layout
-- `supplementary/supplement.tex`: supplementary material (implementation details, proofs, all tables).
-- `code/flv/`: federated simulation (`fl.py`, `data.py`, `models.py`), coalition games (`games.py`) and all estimators
-  (`estimators.py`: MC, antithetic, TMC, GTG, KernelSHAP, LOO, OA, CV-Shapley).
-- `code/configs.py`: frozen configurations (datasets, models, scenarios, seeds, budgets).
-- `code/chain/RewardLedger.sol`: the settlement contract (Solidity 0.8.24).
-  `code/chain/gas_real.py`: settles real CV-Shapley estimates (n = 10, 50, 100) on a local py-evm chain, measures gas,
-  and checks that the on-chain credits equal the settled values (writes `results/chain/gas_real.json`).
-  `code/chain/gas.py`: synthetic-value gas measurement and the revert test for an unbalanced settlement (`results/chain/gas.json`).
-- `experiments/`: the pre-specified protocol written before the test runs (`preregistration.md`; the file name is
-  historical), its log of deviations and outcomes (`prereg_log.md`), and the development pilot (`pilot_log.md`).
-  `logs/prereg_hash.txt` holds the SHA-256 of the protocol file.
-- `results/summary/`: per-federation summaries (`test.json`, `dev.json`, `resid.json`, `sens.json`, `timing.json`).
-- `results/scal/`: the n = 50 and n = 100 scalability runs (3 FL seeds each, live evaluations).
-- `results/chain/`: gas measurements. `results/offline/fmnist_mlp_mixed_s0_6fd9576ab7a1_acc.npz`: the n = 10 estimates
-  that `gas_real.py` settles.
+- `supplementary/supplement.tex`: supplementary material (derivations, held-out protocol, all tables, contract details,
+  development history).
+- `code/flv/`: federated simulation (`fl.py`, `data.py`, `models.py` incl. ResNet-18 with GroupNorm), coalition games
+  (`games.py`), baseline estimators (`estimators.py`: MC, TMC, GTG, KernelSHAP) and `cv2.py` (CALM, renormalized output
+  averaging, OA control variates, CV with fitted coefficients, Owen sampling, regression-adjusted MC).
+- `code/configs.py`: configurations (datasets, models, scenarios, learning rates).
+- `code/r3/`: the pipeline of this paper.
+  `rec_logits_gpu.py` simulates a federation and stores, for each valued round, the validation logits of all 2^10
+  coalition models (n = 10); `bench10.py` runs every estimator on such a table (exact Shapley ground truth);
+  `bench_live.py` runs the n = 50 / 100 federations with live evaluations and a variance-corrected reference;
+  `an_confirm.py` is the pre-specified confirmatory analysis; `an_time_ho.py` (time-matched view), `an_fr.py`
+  (free-rider values), `write_numbers_r3.py` (writes `manuscript/numbers.tex`), `supp_tables.py` (supplement tables),
+  `verify_numbers_r3.py` (independent recomputation of every table cell, head-to-head statistic and gas number from the
+  raw result files, plus relational claims of the text), `freeze.sh` (records the hashes), `remote/` (job scripts of the
+  GPU server; machine paths are replaced by `$REMOTE_ROOT`).
+- `code/r4/`: comparisons run after the confirmation (POST HOC): `new_estimators.py` (SL, i.e. the Shapley value of the
+  pairwise game fitted to CALM's 2n+2 coalitions, KernelSHAP on the same coalitions, the scalar "utility form" of CALM,
+  their residual-sampling variants, Stratified SVARM, Leverage SHAP, IPSS, ridge CV-beta), `bench_r4.py` (n = 10 tables),
+  `bench_live_r4.py` (n = 50 / 100), `predcheck.py` (prediction of coalitions not used in the fit), `an_r4.py`,
+  `an_pred.py`, `consistency.py` (the rerun reproduces the confirmatory CALM estimates), `diag_cvbeta.py`,
+  `gas_steady.py` (gas of later rounds, incl. beacon-mode rounds), `numbers_r4_part.py` / `verify_r4_part.py` (their keys
+  and independent checks), `metrics_r5.py` (settlement metrics: pooled and median error, value paid to the wrong clients,
+  Spearman rank correlation, per-client bias by client type, carry-forward and budget curves), `lam_r5.py` (ridge
+  sensitivity and conditioning of the logit fit), `numbers_r5_part.py` / `verify_r5_part.py`.
+- `code/r5/` (POST HOC, after the fourth review): `bench_lsall.py` ("fit all": CALM's curvature model fitted to every coalition
+  CALM evaluates, without residual sampling; development tables -> `results/r5dev/`, held-out n = 10 tables ->
+  `results/heldout/posthoc_r6/`), `an_lsall.py` (its analysis), `numbers_r6_part.py` / `verify_r6_part.py`.
+  `python code/chain/gas_dispute.py fitonly` measures the fit-only settlement mode (B = 2n + 2, T = 0;
+  `results/chain/gas_fitonly.json`).
+- `code/chain/CalmLedger.sol`: the settlement contract (Solidity 0.8.24, via-IR). Exact mode for n <= 12 (the trace holds
+  the bit maps of all 2^n - 1 coalitions; fraud proof `challengeSet`), sampled mode for larger n (T_s = 2000 seeded
+  permutations; `challengeCell`). `code/chain/gas_calm.py` deploys it on a local py-evm chain, runs honest and fraudulent
+  rounds for n = 10, 50, 100 in both modes where applicable, and measures gas (`results/chain/gas_calm.json`);
+  `results/chain/gas_steady.json` holds later-round gas. `code/chain/gas_dispute.py` exercises the value-dispute checks
+  (statistics-tree node, leaf shape, leaf population, aggregate, budget rule, normal equations of the fit): it replays a
+  real n = 10 round (all checks revert on honest data; each fraud is proven) and synthetic n = 50 / 100 rounds, and writes
+  `results/chain/gas_dispute.json`.
+- `experiments/prespec_r3.md`: the pre-specification of the held-out test, written and hashed before any estimator ran on
+  held-out data; `logs/prereg_hash.txt` holds its SHA-256 and those of the frozen code. `experiments/iterations.md`: the
+  development log with all intermediate numbers. `logs/remote_mus1.log`: every job run on the GPU server, incl. crashed
+  attempts (CUDA out-of-memory caused by other users' jobs; crashed attempts produced no output and were restarted).
+- `results/heldout/bench/`: per-round estimates of every method, budget and repetition with the exact Shapley values
+  (groups A and B); `results/heldout/live/`: the same for group C with the reference and its variance;
+  `results/heldout/tables_meta.json`: metadata of the coalition tables (client kinds, weights, measured evaluation time,
+  test accuracy); `confirm.json`, `time_matched.json`, `fr.json`: analysis outputs.
+  `results/heldout/posthoc_r4/an_r4_ho.json`, `consistency.json`, `predcheck_ho_summary.json` and `results/r4dev/*.json`
+  summaries, and `results/heldout/posthoc_r5/` (settlement metrics, ridge sensitivity): analyses of the POST-HOC
+  comparisons (run after the confirmation, not part of the pre-specification).
+  The raw per-repetition post-hoc estimates (`results/heldout/posthoc_r4/lgK_*.json`, `results/heldout/posthoc_r4_live/`,
+  the predictive-check records and the development runs) were distributed in the companion archive `posthoc_raw_CALM.zip` and are included here under `results/`.
+- `data/svhn_hf/SHA256SUMS`: hashes of the SVHN parquet files (Hugging Face `ufldl-stanford/svhn`, cropped digits).
 - `manuscript/numbers.tex`: every number in the paper, one key per line, with its provenance.
-- `figures_src/`: figure scripts (`make_figures.py` reads `manuscript/numbers.tex`; `figstyle.py`, `numbers_io.py` are helpers).
 
-## Pipeline (each step caches its results and can be resumed)
-1. `python code/dl_data.py data` downloads MNIST, Fashion-MNIST, CIFAR-10 (torchvision) and Adult (UCI) into `data/`.
-2. `python code/run_record.py test` trains the federations and records, for every round, the utilities of all 2^10
-   coalitions (`results/games/`). `code/launch.sh` runs it in several single-thread processes (`SHARD`/`NSHARD`); the
-   launch and pipeline shell scripts contain absolute paths of the original machine, so adapt them or call the Python
-   scripts directly.
-3. `python code/run_offline.py results/games/*.npz` runs all estimators (5 budgets, 30 repetitions) on the stored tables
-   (`results/offline/`); `cd code && python analyze.py test "*_s[0-4]_*.npz"`, `python resid_analysis.py` and
-   `python time_surrogate.py` write `results/summary/`.
-4. `python code/run_scal.py <n> <seed>` for n in {50, 100} and seeds {0, 1, 2} (`results/scal/`).
-5. `python code/run_sens.py` and `code/analyze_sens.py`: post-hoc local-epoch analysis (`results/sens/`, `results/summary/sens.json`).
-6. `PYTHONPATH=<deps> python code/chain/gas.py` and `python code/chain/gas_real.py` (`results/chain/`).
-7. `python code/write_numbers.py` writes `manuscript/numbers.tex`; `python code/verify_numbers.py` recomputes every cited
-   number from the raw result files with its own implementation and checks 22 relational claims of the text (0 failures in
-   the submitted version); `python figures_src/make_figures.py` redraws the data figures. `build.sh` chains steps 7 and
-   the LaTeX build (it calls the authors' LaTeX helper scripts; any TeX Live with pdflatex and bibtex works).
-
-What can be reproduced from this archive alone: the gas numbers (step 6 reads only files included here), the
-scalability numbers (`results/scal/`), and all figures and tables from `manuscript/numbers.tex`. The raw per-round
-utility tables and per-repetition estimates (`results/games/` 193 MB, `results/offline/` 120 MB, `results/sens/` 301 MB)
-are not included because of the size limit; steps 2-5 regenerate them with the frozen seeds in `code/configs.py`
-(about 10 CPU hours), after which `write_numbers.py` and `verify_numbers.py` run end to end.
+## Reproduction
+1. Federations and tables: `python code/r3/rec_logits_gpu.py <dataset> <scenario> <seed> <out>` with the environment of
+   `code/r3/remote/heldout_A_rec.sh` / `heldout_B_rec.sh` (one GPU). The coalition tables (about 0.2-0.4 GB each) are
+   not included because of their size; the seeds and scripts regenerate them.
+2. Estimators: `python code/r3/bench10.py <table.npz> <out.json>` (CPU) and `python code/r3/bench_live.py <ds> mixed <n>
+   <seed> <out_dir>` (GPU), as in `code/r3/remote/heldout_A_bench.sh` and `heldout_C.sh`.
+3. Analysis and paper numbers: `build.sh` runs `an_confirm.py`, `an_time_ho.py`, `an_fr.py`, the post-hoc analyses
+   (`code/r4/an_r4.py`, `consistency.py`, `an_pred.py`, `metrics_r5.py`), `write_numbers_r3.py`, the supplement tables, the figures, LaTeX,
+   and `verify_numbers_r3.py`. Everything after step 2 runs from these archives alone,
+   except `an_time_ho.py` and the timing and test-accuracy checks of `verify_numbers_r3.py`, which read the coalition tables
+   (their values are listed in `tables_meta.json`).
+4. Post-hoc runs: `python code/r4/bench_r4.py <table.npz> <out.json>` (CPU) and `python code/r4/bench_live_r4.py <ds> mixed
+   <n> <seed> <out_dir> <confirmatory live json>` (GPU).
+5. Gas: `python code/chain/gas_calm.py`, `python code/chain/gas_dispute.py` and `python code/r4/gas_steady.py` (needs py-solc-x with solc 0.8.24, eth-tester, py-evm, web3).
 
 ## Environment
-Experiments: Python 3.12.3, numpy 1.26.4, torch 2.10.0, torchvision 0.25.0, pandas 2.2.3 (CPU only, one thread per
-process). Figures: Python 3.14, numpy 2.5.4, matplotlib 3.11.2. EVM: py-evm 0.12.1b1 via eth-tester 0.14.0b1 (Prague
-rules), py-solc-x 2.1.0 with solc 0.8.24 (optimizer, 200 runs), eth-abi 6.0.0, eth-utils 6.0.0. The gas scripts use
-the public development mnemonic "test test ... junk" of a throw-away local chain; it controls no real funds.
-
-## Data sources and licences
-MNIST (LeCun et al., http://yann.lecun.com/exdb/mnist/), Fashion-MNIST (Zalando Research, MIT licence,
-https://github.com/zalandoresearch/fashion-mnist), CIFAR-10 (Krizhevsky 2009, https://www.cs.toronto.edu/~kriz/cifar.html;
-read from the Hugging Face copy uoft-cs/cifar10, which holds the same images), and Adult (UCI Machine Learning Repository,
-CC BY 4.0, https://archive.ics.uci.edu/dataset/2/adult). Use each dataset under its provider's terms. No dataset is
-redistributed in this archive.
-
-## Compute
-CPU only, no GPU. All runs used single-thread processes; the total is about 12-13 CPU hours (estimated from the log
-timestamps): game recording about 4 h, offline estimators about 0.75 h, scalability runs about 6.7 h, local-epoch
-analysis about 1 h; gas measurement and builds take minutes.
-
-
-## Supplementary material
-
-Compile [supplementary/supplement.tex](supplementary/supplement.tex) with pdfLaTeX from the supplementary directory to generate the supplementary PDF. Keep the adjacent manuscript directory available.
-
-If compiling locally, run pdfLaTeX, BibTeX, and then pdfLaTeX twice to resolve the bibliography.
+GPU jobs: Python 3.11, torch 2.5.1+cu124, torchvision 0.20.1, one RTX 4090 per job on a shared server. Analysis: Python
+3.12, numpy. Contract: solc 0.8.24, eth-tester with py-evm.

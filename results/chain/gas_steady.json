@@ -1,0 +1,152 @@
+{
+ "note": "honest rounds, synthetic values; round 1 = first credit writes (cold, zero->nonzero), rounds 2-3 = steady state; beacon_rounds: seed from a future block hash, all credit slots already written",
+ "runs": [
+  {
+   "n": 10,
+   "rounds": [
+    {
+     "commit": 89942,
+     "nonce": 97935.20000000001,
+     "post": 127645,
+     "finalize": 264347,
+     "total": 1461286.0
+    },
+    {
+     "commit": 89918,
+     "nonce": 97935.2,
+     "post": 127645,
+     "finalize": 93335,
+     "total": 1290250.0
+    },
+    {
+     "commit": 89942,
+     "nonce": 97932.8,
+     "post": 127645,
+     "finalize": 93335,
+     "total": 1290250.0
+    }
+   ],
+   "beacon_rounds": [
+    {
+     "commit": 90675,
+     "fix_seed": 68355,
+     "post": 127657,
+     "finalize": 93347,
+     "total": 380034
+    },
+    {
+     "commit": 90687,
+     "fix_seed": 68355,
+     "post": 127645,
+     "finalize": 93335,
+     "total": 380022
+    },
+    {
+     "commit": 90687,
+     "fix_seed": 68355,
+     "post": 127657,
+     "finalize": 93347,
+     "total": 380046
+    }
+   ]
+  },
+  {
+   "n": 50,
+   "rounds": [
+    {
+     "commit": 89942,
+     "nonce": 95186.88,
+     "post": 146630,
+     "finalize": 1189223,
+     "total": 6185139.0
+    },
+    {
+     "commit": 89918,
+     "nonce": 95187.12,
+     "post": 146666,
+     "finalize": 334247,
+     "total": 5330187.0
+    },
+    {
+     "commit": 89942,
+     "nonce": 95186.16,
+     "post": 146654,
+     "finalize": 334235,
+     "total": 5330139.0
+    }
+   ],
+   "beacon_rounds": [
+    {
+     "commit": 90675,
+     "fix_seed": 68355,
+     "post": 146606,
+     "finalize": 334187,
+     "total": 639823
+    },
+    {
+     "commit": 90687,
+     "fix_seed": 68355,
+     "post": 146618,
+     "finalize": 334199,
+     "total": 639859
+    },
+    {
+     "commit": 90687,
+     "fix_seed": 68355,
+     "post": 146606,
+     "finalize": 334187,
+     "total": 639835
+    }
+   ]
+  },
+  {
+   "n": 100,
+   "rounds": [
+    {
+     "commit": 89942,
+     "nonce": 94843.28,
+     "post": 170225,
+     "finalize": 2345324,
+     "total": 12089819.0
+    },
+    {
+     "commit": 89918,
+     "nonce": 94843.76000000001,
+     "post": 170309,
+     "finalize": 635396,
+     "total": 10379999.0
+    },
+    {
+     "commit": 89942,
+     "nonce": 94843.64,
+     "post": 170285,
+     "finalize": 635372,
+     "total": 10379963.0
+    }
+   ],
+   "beacon_rounds": [
+    {
+     "commit": 90675,
+     "fix_seed": 68355,
+     "post": 170225,
+     "finalize": 635312,
+     "total": 964567
+    },
+    {
+     "commit": 90687,
+     "fix_seed": 68355,
+     "post": 170237,
+     "finalize": 635324,
+     "total": 964603
+    },
+    {
+     "commit": 90687,
+     "fix_seed": 68355,
+     "post": 170213,
+     "finalize": 635300,
+     "total": 964555
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+d192ecc88ace148c87b907b11c7372647d09f3552ecf937021d8336be2efdbde  ../data/svhn_hf/test.parquet
+3f65cd79069d9d25048d58171cd729db01dd4aa7e7f597ce7fdd65efffe81013  ../data/svhn_hf/train.parquet

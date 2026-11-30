@@ -67,9 +67,10 @@ class Federation:
         self.rng = rng
 
     def local_update(self, i, rnd):
-        cfg = self.cfg
-        vector_to_parameters(self.theta.clone(), self.model.parameters())
-        opt = torch.optim.SGD(self.model.parameters(), lr=cfg["lr"])
+        cfg = self.cfg; dev = os.environ.get("FL_DEVICE", "cpu")  # R3: optional GPU training (cpu = original path)
+        self.model.to(dev); th0 = self.theta.to(dev)
+        vector_to_parameters(th0.clone(), self.model.parameters())
+        opt = torch.optim.SGD(self.model.parameters(), lr=cfg["lr"], momentum=cfg.get("momentum", 0.0))  # R3: key absent in R1/R2 configs
         X, Y = self.client_x[i], self.client_y[i]
         g = torch.Generator().manual_seed(cfg["seed"] * 100003 + rnd * 1009 + i)
         self.model.train()
@@ -77,8 +78,8 @@ class Federation:
             order = torch.randperm(len(Y), generator=g)
             for b in range(0, len(Y), cfg["batch"]):
                 bi = order[b:b + cfg["batch"]]
-                opt.zero_grad(); F.cross_entropy(self.model(X[bi]), Y[bi]).backward(); opt.step()
-        return parameters_to_vector(self.model.parameters()).detach() - self.theta
+                opt.zero_grad(); F.cross_entropy(self.model(X[bi].to(dev)), Y[bi].to(dev)).backward(); opt.step()
+        return (parameters_to_vector(self.model.parameters()).detach() - th0).cpu()
 
     def round_updates(self, rnd):
         deltas = [None] * self.cfg["n"]

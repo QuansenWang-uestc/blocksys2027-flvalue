@@ -1,47 +1,28 @@
-\section{Scalability Protocol and Additional Results}\label{sec:s-scal}
+\section{Development History}\label{sec:s4}
 
-For $n\in\{50,100\}$ we run Fashion-MNIST federations with the MLP of the main study, \res{train_size} training examples, a Dirichlet partition with $\alpha=0.5$, 20\% noisy-label clients, and 10\% free-riders (no duplicated client), with FL seeds 0, 1, and 2.
-We value rounds 0, 2, 4, 6, and 8 with live utility evaluations.
-For each valued round we draw a reference with antithetic permutation sampling on an independent seed stream and record, for every client, the variance of the reference mean across permutation pairs.
-For an independent unbiased reference $\Phi^{\mathrm{ref}}$, $\E\|\hat\Phi-\Phi^{\mathrm{ref}}\|^2=\E\|\hat\Phi-\Phi\|^2+\mathrm{tr}\,\mathrm{Var}(\Phi^{\mathrm{ref}})$.
-We therefore report $\sqrt{\max(0,\overline{\|\hat\Phi-\Phi^{\mathrm{ref}}\|^2}-\mathrm{tr}\,\widehat{\mathrm{Var}}(\Phi^{\mathrm{ref}}))}/\|\Phi^{\mathrm{ref}}\|$, where the bar averages over five repetitions, and then average over the three seeds.
-The relative standard deviation of the reference itself is \res{scal_refnoise_50} for $n=50$ and \res{scal_refnoise_100} for $n=100$ (accuracy utility).
-\cvs{} uses \res{scal_ts_100} permutations of the surrogate game per round; this took \res{scal_tsur_50}\,s for $n=50$ and \res{scal_tsur_100}\,s for $n=100$ on one thread.
-The surrogate estimate is shared by the five repetitions of a round, so its own Monte Carlo error is part of the reported error of \cvs{} and OA.
-The first repetition of each estimator runs without the shared evaluation cache; its wall time per round at $B=10n$ is
-\res{scal_wall_100_mc}\,s (MC), \res{scal_wall_100_kernel}\,s (Kernel), and \res{scal_wall_100_cv}\,s (\cvs{}, including the surrogate) for $n=100$ on one thread of a shared machine.
+All design decisions were made on development federations (FL seeds 0, 1, 100, 101 and 999; Fashion-MNIST, MNIST, CIFAR-10 and Adult), which include every federation evaluated in earlier experiments of this project.
+The held-out federations of \cref{sec:s2} were simulated afterwards with new seeds, and their tables were recorded before the estimator was frozen, but no estimator was run on them before the pre-specification and the code hashes were recorded.
+The complete log with all intermediate numbers is \texttt{experiments/iterations.md} in the code release.
 
-\begin{table}[h]
-\centering
-\caption{Reference-corrected relative error of $\Phi$ for $n=50$ and $n=100$ at $B=10n$ (five valued rounds, five repetitions, mean over three seeds) for both utilities, and per seed for the accuracy utility.}\label{tab:scal}
-\scriptsize\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lccccccc}
-\toprule
-& MC & Anti & TMC & GTG & Kernel & OA & \cvs{}\\
-\midrule
-$n=50$, accuracy, mean & \res{scal_50_b500_mc} & \res{scal_50_b500_anti} & \res{scal_50_b500_tmc} & \res{scal_50_b500_gtg} & \res{scal_50_b500_kernel} & \res{scal_50_oa} & \res{scal_50_b500_cv}\\
-$n=50$, cross-entropy, mean & \res{scal_50_b500_mc_loss} & \res{scal_50_b500_anti_loss} & \res{scal_50_b500_tmc_loss} & \res{scal_50_b500_gtg_loss} & \res{scal_50_b500_kernel_loss} & \res{scal_50_oa_loss} & \res{scal_50_b500_cv_loss}\\
-\quad accuracy, seed 0 & \res{scal_50_s0_b500_mc} & \res{scal_50_s0_b500_anti} & \res{scal_50_s0_b500_tmc} & \res{scal_50_s0_b500_gtg} & \res{scal_50_s0_b500_kernel} & \res{scal_50_s0_oa} & \res{scal_50_s0_b500_cv}\\
-\quad accuracy, seed 1 & \res{scal_50_s1_b500_mc} & \res{scal_50_s1_b500_anti} & \res{scal_50_s1_b500_tmc} & \res{scal_50_s1_b500_gtg} & \res{scal_50_s1_b500_kernel} & \res{scal_50_s1_oa} & \res{scal_50_s1_b500_cv}\\
-\quad accuracy, seed 2 & \res{scal_50_s2_b500_mc} & \res{scal_50_s2_b500_anti} & \res{scal_50_s2_b500_tmc} & \res{scal_50_s2_b500_gtg} & \res{scal_50_s2_b500_kernel} & \res{scal_50_s2_oa} & \res{scal_50_s2_b500_cv}\\
-\midrule
-$n=100$, accuracy, mean & \res{scal_100_b1000_mc} & \res{scal_100_b1000_anti} & \res{scal_100_b1000_tmc} & \res{scal_100_b1000_gtg} & \res{scal_100_b1000_kernel} & \res{scal_100_oa} & \res{scal_100_b1000_cv}\\
-$n=100$, cross-entropy, mean & \res{scal_100_b1000_mc_loss} & \res{scal_100_b1000_anti_loss} & \res{scal_100_b1000_tmc_loss} & \res{scal_100_b1000_gtg_loss} & \res{scal_100_b1000_kernel_loss} & \res{scal_100_oa_loss} & \res{scal_100_b1000_cv_loss}\\
-\quad accuracy, seed 0 & \res{scal_100_s0_b1000_mc} & \res{scal_100_s0_b1000_anti} & \res{scal_100_s0_b1000_tmc} & \res{scal_100_s0_b1000_gtg} & \res{scal_100_s0_b1000_kernel} & \res{scal_100_s0_oa} & \res{scal_100_s0_b1000_cv}\\
-\quad accuracy, seed 1 & \res{scal_100_s1_b1000_mc} & \res{scal_100_s1_b1000_anti} & \res{scal_100_s1_b1000_tmc} & \res{scal_100_s1_b1000_gtg} & \res{scal_100_s1_b1000_kernel} & \res{scal_100_s1_oa} & \res{scal_100_s1_b1000_cv}\\
-\quad accuracy, seed 2 & \res{scal_100_s2_b1000_mc} & \res{scal_100_s2_b1000_anti} & \res{scal_100_s2_b1000_tmc} & \res{scal_100_s2_b1000_gtg} & \res{scal_100_s2_b1000_kernel} & \res{scal_100_s2_oa} & \res{scal_100_s2_b1000_cv}\\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{Step 1: the bottleneck is the surrogate.}
+Renormalized OA had a per-round error of 0.15--0.20 on the development federations with 50 and 100 clients, while renormalized permutation, truncated and guided estimators had 0.95--6.2 at up to $20n$ evaluations.
+The unbiased OA control variate was worse than renormalized OA up to $20n$ evaluations for 100 clients, and James--Stein shrinkage toward renormalized OA alone gained less than 10\%.
+We concluded that the surrogate itself had to improve.
 
-\section{Settlement Contract Interface and Checks}\label{sec:s-contract}
+\paragraph{Step 2: a curvature surrogate.}
+A homogeneous correction of the averaging gap gained 7\%.
+The per-client curvature model (Eq.~(5) of the paper) fitted on leave-one-out coalitions lowered the surrogate's accuracy error from 0.242 to 0.155 on Fashion-MNIST, but raised it from 0.062 to 0.090 on Adult (mixed).
+A smoothed (probit) accuracy surrogate was worse at every temperature and was dropped.
 
-\texttt{RewardLedger} (Solidity \res{solc_version}) exposes five functions.
-\texttt{commitUpdates} takes a round index and a hash; it stores the hash of the round's updates and the block number.
-\texttt{settleRound} takes the round, the client addresses, the signed values, and the gain.
-It requires that the values sum to the gain, credits each client, derives the seed from the hash of the block after the commit, and stores a digest of the values.
-\texttt{commitValueRoot} stores a Merkle root of the (client, value) leaves instead, and \texttt{claim} lets a client credit its own value with a Merkle proof.
-\texttt{credit} returns the signed balance of an address.
-The gas script deploys two fresh contracts for each $n$ (one per mode), settles the real \cvs{} estimates of every valued round in both modes, and checks after the last round that every on-chain credit equals the sum of the client's settled fixed-point values.
-A separate script settles synthetic values and confirms that a settlement whose values do not sum to the gain reverts.
-The contract source and both scripts are in \texttt{code/chain/} of the release archive at \suppurl.
+\paragraph{Step 3: estimator and contract.}
+Residual sampling with budget-balanced shrinkage toward the curvature surrogate lowered the per-round error of the strongest baseline by about 28\% on seven development federations with ten clients, but kept the Adult failure.
+The data-chosen target and the combination with the OA residual reduced this failure (cumulative error 0.134 to 0.062 at $8n$) and changed the other federations within noise.
+
+\paragraph{Step 4: fitting design.}
+On one development federation with 50 clients the gain over renormalized OA dropped to 10\%.
+Because leave-one-out coalitions have weights $a_i\approx1/n$, we compared three other fitting sets at equal cost: cyclic pairs, size-stratified random coalitions, and leave-one-out plus pairs.
+On eight tables with ten clients, leave-one-out fitting gave a mean per-round error of 0.130 at $5n$, against 0.208 (stratified), 0.217 (leave-one-out plus pairs), 0.237 (pairs) and 0.230 for renormalized OA.
+With 50 and 100 clients it was also best (0.160 and 0.132 at $5n$, against 0.176 and 0.153 for the best alternative and 0.210 and 0.213 for renormalized OA).
+The diagnosis was therefore not confirmed, and we kept leave-one-out fitting.
+On the weak development federation, CALM's per-round error was 14--21\% below renormalized OA, and its cumulative error was on par.
+We then froze the method and wrote the pre-specification.

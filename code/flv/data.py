@@ -46,6 +46,12 @@ def load(name):
         f = lambda a: ((a.astype(np.float32) / 255.0 - mean) / std).transpose(0, 3, 1, 2)
         Xtr, Xte = f(xtr), f(xte)
         K = 10
+    elif name == "svhn":  # R3 held-out dataset (never used before 2026-11-29); HF ufldl-stanford/svhn cropped_digits
+        z = np.load(os.path.join(ROOT, "svhn_hf", "svhn.npz"))
+        mean = np.array([0.4377, 0.4438, 0.4728], np.float32); std = np.array([0.1980, 0.2010, 0.1970], np.float32)
+        f = lambda a: ((a.astype(np.float32) / 255.0 - mean) / std).transpose(0, 3, 1, 2)
+        Xtr, ytr, Xte, yte = f(z["x_train"]), z["y_train"], f(z["x_test"]), z["y_test"]
+        K = 10
     elif name == "adult":
         Xtr, ytr, Xte, yte = _adult(); K = 2
     else:

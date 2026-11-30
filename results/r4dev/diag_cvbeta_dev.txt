@@ -1,0 +1,4 @@
+B=30: mean T=2.0 (min 2); err orig mean 1010.092 median 0.911 max 114661.2; err reg mean 0.414 max 4.12; orig err mean when T<=2: 1010.09
+B=50: mean T=4.3 (min 4); err orig mean 0.519 median 0.364 max 10.9; err reg mean 0.266 max 1.18; orig err mean when T<=2: nan
+B=100: mean T=11.9 (min 11); err orig mean 0.208 median 0.138 max 2.1; err reg mean 0.155 max 0.63; orig err mean when T<=2: nan
+B=200: mean T=29.1 (min 27); err orig mean 0.112 median 0.076 max 0.7; err reg mean 0.101 max 0.38; orig err mean when T<=2: nan

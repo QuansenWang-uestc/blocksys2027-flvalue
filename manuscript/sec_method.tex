@@ -12,92 +12,72 @@ The utility of a coalition is $v_t(S)=\frac{1}{m}\sum_{j}u\big(f(x_j;\theta^t_S)
 We use two per-example utilities: accuracy, $u=\mathbb{1}[\arg\max_k f_k=y]$, and negative cross-entropy.
 
 \paragraph{Shapley value and settlement.}
-The SV of client $i$ in round $t$ is
-\begin{equation}\label{eq:sv}
-\begin{aligned}
-\phi_i(v_t)&=\sum_{S\subseteq\N\setminus\{i\}}\frac{|S|!\,(n-|S|-1)!}{n!}\big[v_t(S\cup\{i\})-v_t(S)\big]\\
-&=\E_{\pi}\big[v_t(P^\pi_i\cup\{i\})-v_t(P^\pi_i)\big],
-\end{aligned}
+The SV of client $i$ in round $t$ is $\phi_i(v_t)=\E_{\pi}[v_t(P^\pi_i\cup\{i\})-v_t(P^\pi_i)]$, where $\pi$ is a uniform random permutation of $\N$ and $P^\pi_i$ the set of clients before $i$.
+The contract pays out $\Phi_i=\sum_t\phi_i(v_t)$; by efficiency, $\sum_i\phi_i(v_t)=v_t(\N)-v_t(\emptyset)$.
+Exact computation needs all $2^n$ utilities, so an estimator receives a budget $B$ of distinct evaluations per round.
+A settlement estimator must satisfy (R1) \emph{budget balance in every realization}, $\sum_i\hat\phi_i=v_t(\N)-v_t(\emptyset)$, so that the contract pays out exactly the round's pool;
+(R2) \emph{auditability}: given the server's commitments and a public seed, every model-free step of $\hat\phi$ can be proven wrong on-chain, and an auditor can re-execute the model outputs; and (R3) \emph{accuracy} at budgets of a few evaluations per client.
+
+\section{CALM}\label{sec:method}
+
+
+\subsection{A second-order logit model of the coalition game}\label{sec:surr}
+Let $z_i\in\mathbb{R}^{m\times K}$ be the logits of client $i$'s local model $\theta^t+\Delta_i^t$ on $D$, and $z_\emptyset$ those of $\theta^t$.
+Write $a_i(S)=w_i/w_S$ for $i\in S$, so that $\sum_{i\in S}a_i(S)=1$.
+A second-order Taylor expansion of the logits around $\theta^t$ in the aggregated update gives, for every coordinate (example $j$, class $k$),
+\begin{equation}\label{eq:taylor}
+f(\theta^t_S)\approx f(\theta^t)+\sum_{i\in S}a_i\,J\Delta_i+\tfrac12\sum_{i,l\in S}a_ia_l\,H_{il},\qquad H_{il}=\Delta_i^\top\nabla^2 f\,\Delta_l .
 \end{equation}
-where $\pi$ is a uniform random permutation of $\N$ and $P^\pi_i$ is the set of clients before $i$ in $\pi$.
-The cumulative value $\Phi_i=\sum_t\phi_i(v_t)$ is what the contract pays out over training.
-Efficiency states that $\sum_i\phi_i(v_t)=v_t(\N)-v_t(\emptyset)$, so the round's gain is split without deficit or surplus.
-Exact computation needs all $2^n$ utilities.
-An estimator receives a budget $B$ of distinct utility evaluations per round, where one evaluation reconstructs one coalition model and runs it on $D$.
-
-\section{\cvs{}}\label{sec:method}
-
-\paragraph{Output-averaging surrogate.}
-Let $z_{ij}=f(x_j;\theta^t+\Delta_i^t)$ be the output of client $i$'s local model on validation example $j$.
-The server computes these $nm$ outputs with $n$ forward passes and caches them.
-These passes coincide with the singleton evaluations $v_t(\{i\})$, and we count them in the budget.
-The surrogate game averages outputs instead of parameters:
-\begin{equation}\label{eq:surrogate}
-s_t(S)=\frac{1}{m}\sum_{j=1}^m u\Big(\sum_{i\in S}\frac{w_i}{w_S}z_{ij},\,y_j\Big),\qquad s_t(\emptyset)=v_t(\emptyset).
+A singleton has $a_i=1$, so $J\Delta_i=z_i-z_\emptyset-\frac12 H_{ii}$; with $\sum_i a_i=1$, this gives
+\begin{equation}\label{eq:quad}
+f(\theta^t_S)\approx\underbrace{\sum_{i\in S}a_i z_i}_{\text{output averaging}}+\tfrac12\Big(\sum_{i,l\in S}a_ia_lH_{il}-\sum_{i\in S}a_iH_{ii}\Big).
 \end{equation}
-Evaluating $s_t(S)$ costs $O(|S|\,m\,K)$ arithmetic on cached outputs, where $K$ is the output dimension.
-It needs no parameter aggregation and no forward pass.
-For every $i$, $s_t(\{i\})=v_t(\{i\})$, since the model of a singleton is the local model itself.
-
-\paragraph{Estimator.}
-By the linearity of the SV, $\phi(v_t)=\phi(s_t)+\phi(r_t)$ with the residual game $r_t=v_t-s_t$.
-\cvs{} computes $\phi(s_t)$ to high precision from cached outputs and estimates $\phi(r_t)$ by permutation sampling:
-\begin{equation}\label{eq:cv}
-\hat\phi_i=\phi_i(s_t)+\frac{1}{T}\sum_{k=1}^{T}\big[r_t(P^{\pi_k}_i\cup\{i\})-r_t(P^{\pi_k}_i)\big].
+Plain output averaging (OA) keeps only the first term.
+OA is exact for output-affine models and errs by the curvature term otherwise.
+We model the curvature per client: $H_{ii}=g_i+2h_i$ and $H_{il}=h_i+h_l$ for $i\neq l$, with free vectors $g_i,h_i\in\mathbb{R}^{m\times K}$.
+Substituting into \cref{eq:quad}, all $h$ terms cancel because $\sum_ia_i=1$, and we obtain the CALM surrogate
+\begin{equation}\label{eq:calm}
+\hat z(S)=\sum_{i\in S}a_i z_i-\tfrac12\sum_{i\in S}a_i(1-a_i)\,g_i,\qquad s(S)=U\big(\hat z(S)\big),\quad s(\emptyset)=v(\emptyset).
 \end{equation}
-For $n\le 12$ we compute $\phi(s_t)$ exactly by enumerating all coalitions of the surrogate game.
-For larger $n$ we use $T_s$ cheap permutations of the surrogate game, with $T_s$ much larger than $T$.
-Algorithm~S1 in the supplementary material (\suppurl) gives the pseudocode.
-A permutation evaluates at most $n-2$ new coalitions, because $r_t(\emptyset)=0$, the singletons are cached, and $v_t(\N)$ is evaluated once.
+It is exact on singletons for any $g$ and has no interaction term specific to a pair of clients (\cref{sec:posthoc} tests it on unseen coalitions).
+\paragraph{Fitting from leave-one-out logits.}
+CALM evaluates the $n$ leave-one-out coalitions $\N\setminus\{i\}$ and fits all $g_i$ jointly by least squares on their logits and those of $\N$:
+\begin{equation}\label{eq:fit}
+\min_{g}\ \sum_{S\in\{\N\}\cup\{\N\setminus\{i\}\}_i}\Big\|z(S)-\sum_{i\in S}a_iz_i+\tfrac12\sum_{i\in S}a_i(1-a_i)g_i\Big\|_F^2+\lambda\|g\|^2 .
+\end{equation}
+This is one $n\times n$ linear system shared by all $mK$ coordinates ($\lambda=10^{-6}$), and the contrast of $\N\setminus\{i\}$ with $\N$ identifies each client's curvature separately.
+With equal weights, the system's smallest eigenvalue is $\res{eigmin_eq_10}$ for $n=10$ and $\res{eigmin_eq_100}$ for $n=100$ (condition numbers \res{cond_eq_10} and \res{cond_eq_100}), so $\lambda$ is a numerical safeguard.
 
+\subsection{Shapley value of the surrogate by prefix sums}\label{sec:prefix}
+Along a permutation $\pi$ with prefixes $P_k$ and $W_k=w_{P_k}$, \cref{eq:calm} reads $\hat z(P_k)=\Sigma^{wz}_k/W_k-\frac12(\Sigma^{wg}_k/W_k-\Sigma^{w^2g}_k/W_k^2)$, where $\Sigma^{wz}_k=\sum_{l\le k}w_{\pi_l}z_{\pi_l}$ and likewise for $wg$ and $w^2g$.
+All $n$ prefix logits of a permutation thus come from three cumulative sums, without any forward pass.
+We compute $\phi(s)$ exactly for $n\le12$ and otherwise with $T_s=2000$ antithetic permutation pairs, at $O(T_s\,n\,mK)$ arithmetic independent of the model size, in experiments and settlement alike.
+
+\subsection{Residual sampling and budget-balanced shrinkage}\label{sec:shrink}
+Let $r=v-s$ be the residual game and $\bar r=(r(\N)-r(\emptyset))/n$ the mean of its Shapley vector, which is known exactly.
+With the remaining budget, CALM draws $T$ permutations and forms the unbiased estimate $\hat\phi^{\mathrm{U}}=\phi(s)+\hat\phi(r)$, where $\hat\phi(r)$ averages the residual marginals.
+The same permutations also give the marginals of the plain OA residual $v-s^{\mathrm{OA}}$ at no extra evaluations.
+CALM combines the two per-permutation estimates with the convex weight that minimizes their estimated total variance, as for control variates~\cite{goldwasser2024}, which guards against a poorly fitted surrogate. The estimated weight, the data-chosen target and the estimated $c$ below make the final estimate slightly biased; only $\hat\phi^{\mathrm U}$ with a fixed weight is unbiased.
+Each permutation costs at most $n-3$ new evaluations: of its $n$ prefixes, the first is a singleton, the $(n-1)$-th a leave-one-out coalition and the last $\N$, all cached for every permutation.
+\paragraph{Data-chosen target.}
+Let $t_{\mathrm{calm}}=\phi(s)+\bar r\mathbf{1}$ and $t_{\mathrm{oa}}=\phi(s^{\mathrm{OA}})+\bar r^{\mathrm{OA}}\mathbf{1}$ be the renormalized CALM and OA surrogates. Both sum to the round's gain.
+CALM picks the target $t=t_{\mathrm{oa}}+\alpha(t_{\mathrm{calm}}-t_{\mathrm{oa}})$ with $\alpha=\mathrm{clip}_{[0,1]}\langle\hat\phi^{\mathrm{U}}-t_{\mathrm{oa}},d\rangle/\|d\|^2$, $d=t_{\mathrm{calm}}-t_{\mathrm{oa}}$.
+This minimizes $\|\hat\phi^{\mathrm{U}}-t(\alpha)\|^2$, whose expectation is $\|\phi-t(\alpha)\|^2$ plus a term free of $\alpha$, even for $T=1$.
+\paragraph{Positive-part James--Stein shrinkage.}
+CALM returns
+\begin{equation}\label{eq:js}
+\hat\phi=t+c\,(\hat\phi^{\mathrm{U}}-t),\qquad c=\Big[1-\frac{\widehat{\mathrm{tr}}\,\mathrm{Cov}(\hat\phi^{\mathrm{U}})}{\|\hat\phi^{\mathrm{U}}-t\|^2}\Big]_+ ,
+\end{equation}
+where the trace is estimated from the per-permutation marginals ($c=0$ if $T<2$).
+This is the positive-part James--Stein rule~\cite{efron1975stein} applied across the $n$ clients.
+Without residual budget, CALM returns $t_{\mathrm{calm}}$ (\emph{fit only}, $B=2n+2$). We fix the mode by $n$: residual sampling for $n\le12$, where the surrogate SV is exact and $5n$ evaluations buy a useful number of permutations, and fit only for larger $n$, where they buy only about three (\cref{sec:abl}).
 
 \subsection{Properties}\label{sec:theory}
+\textbf{Budget balance (R1).}
+$t$ and $\hat\phi^{\mathrm{U}}$ both sum to $v(\N)-v(\emptyset)$: $t$ by construction, and $\hat\phi^{\mathrm{U}}$ because each permutation's residual marginals telescope to $r(\N)-r(\emptyset)$.
+Hence every realization of \cref{eq:js} is balanced, for any $c$ and $\alpha$.
+\textbf{Exactness.}
+If the logits are exactly quadratic in the update with the curvature structure above, \cref{eq:fit} recovers $g$, $\hat z(S)=f(\theta^t_S)$ for all $S$, and $\phi(s)=\phi(v)$ for every utility.
+\textbf{Consistency.}
+As $T$ grows, $c\to1$ and CALM converges to the unbiased estimate; for a fixed target and Gaussian $\hat\phi^{\mathrm{U}}$, the positive-part rule lowers the total squared error when $n\ge3$~\cite{efron1975stein}.
 
-\begin{proposition}[Unbiasedness and exact budget balance]\label{prop:unbiased}
-If $\phi(s_t)$ is computed exactly or by an independent unbiased permutation estimate, then $\E[\hat\phi_i]=\phi_i(v_t)$ for every $i$ and every $T\ge1$.
-Moreover, $\sum_i\hat\phi_i=v_t(\N)-v_t(\emptyset)$ holds in every realization when $\phi(s_t)$ is exact or a permutation estimate.
-Clients that are interchangeable in both $v_t$ and $s_t$ receive identically distributed estimates.
-\end{proposition}
-\begin{proof}
-Each sampled marginal is an unbiased estimate of $\phi_i(r_t)$ by \cref{eq:sv}, and $\phi(v_t)=\phi(s_t)+\phi(r_t)$ by linearity.
-The marginals of one permutation telescope to $r_t(\N)-r_t(\emptyset)$.
-Exact or permutation-based $\phi(s_t)$ sums to $s_t(\N)-s_t(\emptyset)$.
-Adding both parts gives $v_t(\N)-v_t(\emptyset)$, since $s_t(\emptyset)=v_t(\emptyset)$.
-Symmetry follows because the permutation distribution is invariant to swapping $i$ and $j$.
-\end{proof}
-
-\begin{proposition}[Exactness for output-affine models]\label{prop:affine}
-If $f(x;\theta)$ is affine in $\theta$ (e.g., multinomial logistic regression), then $s_t\equiv v_t$ for any per-example utility $u$.
-\cvs{} then returns the exact SV after $n+2$ evaluations.
-\end{proposition}
-\begin{proof}
-Let $f$ be affine in $\theta$. The weights $w_i/w_S$ sum to one, so
-$f(x;\theta^t_S)=\sum_{i\in S}\frac{w_i}{w_S}f(x;\theta^t+\Delta^t_i)$.
-Both games therefore agree on every coalition.
-\end{proof}
-
-\begin{proposition}[Second-order residual]\label{prop:bound}
-Let $D_t=\max_i\|\Delta_i^t\|_2$.
-Assume that $u(\cdot,y)$ is $G$-Lipschitz in the outputs and that $\|f(x;\theta^t+\delta)-f(x;\theta^t)-J_x\delta\|_2\le\frac{L}{2}\|\delta\|_2^2$ for all $x\in D$ and $\|\delta\|_2\le D_t$, where $J_x$ is the output Jacobian at $\theta^t$.
-Then $|r_t(S)|\le GLD_t^2$ for every coalition $S$, and for every $\epsilon>0$
-\begin{equation}\label{eq:hoeffding}
-\Pr\big(|\hat\phi_i-\phi_i(v_t)|\ge\epsilon\big)\le 2\exp\!\Big(-\frac{T\epsilon^2}{8G^2L^2D_t^4}\Big).
-\end{equation}
-\end{proposition}
-\begin{proof}[sketch]
-Let $\delta_S=\sum_{i\in S}\frac{w_i}{w_S}\Delta_i^t$, so $\|\delta_S\|\le D_t$.
-The coalition output $f(x;\theta^t_S)$ and the averaged output $\sum_{i\in S}\frac{w_i}{w_S}z_i$ share the terms $f(x;\theta^t)+J_x\delta_S$, and their remainders are each at most $\frac{L}{2}D_t^2$.
-They thus differ by at most $LD_t^2$, so $|r_t(S)|\le GLD_t^2$.
-Each residual marginal lies in an interval of length $4GLD_t^2$, and Hoeffding's inequality~\cite{hoeffding1963} for the mean of $T$ independent marginals gives \cref{eq:hoeffding}.
-The supplementary material gives the full proof.
-\end{proof}
-
-Plain permutation sampling has the same bound with the range of the true marginals, which is first-order in the update size because the term $J_x\delta$ does not cancel.
-The control variate thus removes the first-order part of the sampling error.
-The bound covers cross-entropy, which is $\sqrt{2}$-Lipschitz in the logits, but not accuracy, and its constant $L$ is a worst-case curvature bound, so it explains the scaling rather than predicting the error.
-
-\paragraph{Cost.}
-Per round, \cvs{} uses $n+2$ evaluations before its first residual permutation and at most $n-2$ new evaluations per permutation.
-Exact $\phi(s_t)$ costs $O(2^n n\,mK)$ arithmetic on cached outputs, and the Monte Carlo variant costs $O(T_s n\,mK)$.
-Neither touches model parameters, and \cref{sec:cost} reports the measured time.
-The server sees the same local models as in MR and GTG-Shapley, so the surrogate reveals nothing new about client data.

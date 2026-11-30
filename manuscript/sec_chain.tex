@@ -1,49 +1,38 @@
-\section{On-Chain Settlement}\label{sec:chain}
+\section{Auditable Settlement}\label{sec:chain}
 
-We pair \cvs{} with a settlement contract, \texttt{RewardLedger}, written in Solidity.
-The aggregation server is semi-trusted.
-It may try to shift value between clients, but its uploads to the contract are public.
-Each round runs in three steps.
+A contract that only checks $\sum_i\hat\phi_i=v_t(\N)-v_t(\emptyset)$ cannot stop a server from shifting value between clients, because any vector with the right sum passes.
+CALM allows a stronger \emph{commit-and-challenge} contract, \texttt{CalmLedger}: once the model outputs are committed and a seed is fixed, the posted values are a deterministic, model-free function of public data, and every step of this function can be disputed on-chain in one transaction.
 
-\paragraph{Step 1: commit, then seed.}
-The server commits a hash of the round's updates with \texttt{commitUpdates}.
-The sampling seed is the hash of the next block together with the round index.
-The seed is therefore fixed only after the updates, so the server cannot choose the permutations after seeing the updates.
-With the validation set and this seed, any auditor can reproduce the values.
+\paragraph{Trust model.}
+The server may post any values and alter any committed number.
+Model outputs (local and leave-one-out logits, utilities $v_t(S)$) can only be checked by re-running coalition models on the validation set, which is the task of an auditor that the federation appoints; everything computed from them is checked on-chain, so we call the scheme \emph{auditable}, not fully verifiable.
 
-\paragraph{Step 2: fixed-point budget balance.}
-The server scales the values by $10^6$ and rounds them with the largest-remainder rule, so that the integers sum exactly to the rounded gain.
-This step works only because \cref{prop:unbiased} gives $\sum_i\hat\phi_i=v_t(\N)-v_t(\emptyset)$ before rounding.
+\paragraph{Protocol.}
+In round $t$, the server commits to the Merkle root of $m$ \emph{example rows}, where row $j$ holds $y_j$ and every client's quantized logits $z_{ij}$ and curvature $g_{ij}$ (int32, scale $10^3$), and to the hash of the integer weights.
+The seed is then fixed by a hash chain of client nonces (commit and reveal) or by the hash of a block whose height is set at commitment (\emph{beacon mode}).
+The server posts the fixed-point values, the gain, $T$, $B$, and the roots of a \emph{trace} and a \emph{statistics tree}; the contract rejects values that do not sum exactly to the gain.
+The trace holds the residual permutations with the utilities of their coalitions, the leave-one-out logits, and $m$-bit maps of the validation examples that the CALM and the OA surrogate classify correctly: one map per coalition for $n\le12$, so that the settled $\phi(s)$ is exact, and otherwise one per prefix of each of $T_s=2000$ seeded surrogate permutations.
+Each statistics-tree leaf turns the counts of one coalition or permutation into per-client sufficient statistics, each inner node sums its children, and the root determines the combination weight, $\alpha$, $c$ and $\hat\phi$ in closed form.
 
-\paragraph{Step 3: settle.}
-In the direct mode, \texttt{settleRound} receives the $n$ signed values and the gain.
-It reverts unless the values sum to the gain, then credits every client and stores a digest of the values.
-In the Merkle mode, the server posts only a Merkle root~\cite{merkle1987} of the (client, value) leaves, and each client claims its value with a proof.
-This mode moves the budget-balance check off chain.
-Negative values reduce a client's credit, so a stake or deposit can absorb them.
+\paragraph{Disputes.}
+During a window of $W$ blocks, anyone holding the published data can prove any committed quantity other than the model outputs wrong in one transaction (Section~S3): a permutation by replaying the seeded Fisher--Yates shuffle, a row's curvatures by the normal equations of \cref{eq:fit}, a surrogate bit by the integer form of \cref{eq:calm}, a count by the popcount of its bit map, a node by its children, $T$ by the budget rule, and the values by recomputing them from the root.
+A successful proof voids the round and pays the server's bond to the challenger; otherwise anyone credits the values after the window.
 
-\paragraph{Measured gas.}
-We compile the contract with solc~\res{solc_version} (optimizer, 200 runs) and execute it on a local py-evm chain (\res{evm_fork} rules) through eth-tester.
-The contract settles real \cvs{} estimates: all \res{gas_rounds_10} rounds of a Fashion-MNIST federation for $n=10$ ($B=\res{budget_main}$), and the \res{gas_rounds_100} valued rounds of the first scalability run (seed 0, \cref{sec:why}) for $n=50$ and $n=100$ ($B=10n$).
-As shown in \cref{tab:gas}, direct settlement grows linearly with $n$, at about \res{gas_perclient_warm_100} gas per client for $n=100$, because it writes one storage slot per client.
-A full 20-round training with ten clients costs \res{gas_total_10} gas for commits and settlements.
-The Merkle mode has a constant server cost, but each client pays a claim of about \res{gas_claim_mean_100} gas.
-After every run, the on-chain credits equal the sums of the settled values, and a deliberately unbalanced settlement reverted.
-Signed values matter, because \res{gas_neg_pct_10}\% of the settled per-round values are negative for $n=10$.
 
-\begin{table}[t]
-\centering
-\caption{Gas used by \texttt{RewardLedger} on a local EVM when it settles real \cvs{} estimates (gas is deterministic). Cold: first round, which creates the clients' credit slots. Warm: mean over later rounds. Deployment: \res{gas_deploy} gas.}\label{tab:gas}
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lrrr}
-\toprule
-Operation & $n=10$ & $n=50$ & $n=100$\\
-\midrule
-\texttt{commitUpdates} (per round) & \res{gas_commit_10} & \res{gas_commit_50} & \res{gas_commit_100}\\
-\texttt{settleRound}, cold & \res{gas_settle_cold_10} & \res{gas_settle_cold_50} & \res{gas_settle_cold_100}\\
-\texttt{settleRound}, warm & \res{gas_settle_warm_10} & \res{gas_settle_warm_50} & \res{gas_settle_warm_100}\\
-\texttt{commitValueRoot} (Merkle) & \res{gas_root_10} & \res{gas_root_50} & \res{gas_root_100}\\
-\texttt{claim}, warm, mean per client & \res{gas_claim_mean_10} & \res{gas_claim_mean_50} & \res{gas_claim_mean_100}\\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{What is guaranteed.}
+If no proof succeeds, every posted value is within $10^{-6}$ of the CALM estimate computed from the committed model outputs with the seeded permutations; only false model outputs remain for the auditor.
+The contract still adds to an auditor: clients enforce everything else without the validation data or trust in the auditor, the audited outputs are fixed before the seed, and each round leaves a public record.
+
+\paragraph{Randomness.}
+Client nonces need no trusted party but cost two transactions per client, and the last revealer can bias one bit; in beacon mode, only the beacon block's producer could bias the seed, which a threshold beacon such as drand rules out.
+
+\paragraph{Data availability.}
+Challengers need the published data during the window: per round with $m=1000$ and $K=10$, rows, leave-one-out logits, bit maps and statistics tree take \res{da_total_mb_10}\,MB at $n=10$ and \res{da_total_mb_100}\,MB at $n=100$ (\res{da_blobs_10} and \res{da_blobs_100} EIP-4844 blobs), published on IPFS or a data-availability layer until \texttt{finalize}.
+
+\paragraph{Implementation and gas.}
+We run \texttt{CalmLedger} (Solidity 0.8.24) on a local py-evm chain. On a real FMNIST round with $n=10$ ($B=5n$), honest challenges of every kind revert, while flipped bits, substituted permutations and \res{dsp_kinds_10} further manipulations each void their round, among them a balanced but wrong value vector and a raised count with consistent sums and values.
+The settled values differ from the floating-point CALM of our experiments by at most $\res{dsp_maxdiff_10}\cdot10^{-6}$, because the contract computes from logits and curvatures rounded to $10^{-3}$ and in fixed point; the $10^{-6}$ tolerance above is relative to these committed integers.
+With $n=100$ (synthetic data of the real size), the most expensive proof costs \res{dsp_maxmil_100}\,M gas (Table~S5), and a later round costs \res{gas_round_beacon_mil_100}\,M gas in beacon mode instead of \res{gas_round_steady_mil_100}\,M with client nonces. In fit-only mode ($T=0$), the aggregation check costs \res{fo_agg_mil_100}\,M gas instead of \res{dsp_aggmil_100}\,M, and the published data barely change.
+
+\paragraph{Mechanism scope.}
+Values and gains can be negative; the contract keeps a signed cumulative credit per client, and how credits become payments (e.g., the positive part from a pool) is a deployment choice. CALM values each update under its declared weight $w_i$, as FedAvg aggregates it; the contract settles this faithfully but does not make misreporting $w_i$ or shaping updates to inflate a fitted curvature unprofitable, which needs incentive-compatible weighting.

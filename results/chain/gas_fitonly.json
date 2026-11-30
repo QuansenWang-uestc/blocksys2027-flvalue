@@ -1,0 +1,59 @@
+{
+ "solc": "0.8.24 (via-ir, runs=200)",
+ "runtime_bytes": 21444,
+ "N_val": 1000,
+ "runs": [
+  {
+   "n": 50,
+   "mode": "sampled-fitonly",
+   "B": 102,
+   "Ts": 2000,
+   "source": "synthetic bit maps and utilities (gas only)",
+   "post_estimate": 153482,
+   "mirror_equals_onchain": true,
+   "T": 0,
+   "L": 2000,
+   "depth": 11,
+   "trace_leaves": 201000,
+   "trace_depth": 18,
+   "honest_reverts": {
+    "aggregate": true,
+    "node_root": true,
+    "pop_pair": true,
+    "budget": true
+   },
+   "finalize": 1196063,
+   "fraud_gas": {
+    "aggregate": 271956
+   },
+   "stats_bytes": 7299248,
+   "bitmap_bytes_total": 25000000
+  },
+  {
+   "n": 100,
+   "mode": "sampled-fitonly",
+   "B": 202,
+   "Ts": 2000,
+   "source": "synthetic bit maps and utilities (gas only)",
+   "post_estimate": 183677,
+   "mirror_equals_onchain": true,
+   "T": 0,
+   "L": 2000,
+   "depth": 11,
+   "trace_leaves": 401000,
+   "trace_depth": 19,
+   "honest_reverts": {
+    "aggregate": true,
+    "node_root": true,
+    "pop_pair": true,
+    "budget": true
+   },
+   "finalize": 2358812,
+   "fraud_gas": {
+    "aggregate": 495004
+   },
+   "stats_bytes": 14502448,
+   "bitmap_bytes_total": 50000000
+  }
+ ]
+}
